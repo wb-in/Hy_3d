@@ -83,7 +83,7 @@ concurrency:
 jobs:
   hunyuan3d-2mv-turbo-cpu:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     env:
       HY3DGEN_MODELS: ${{ github.workspace }}/.cache/hy3dgen
       HF_HOME: ${{ github.workspace }}/.cache/hf_home
@@ -210,6 +210,7 @@ jobs:
           export PYTHONUNBUFFERED=1
           export KMP_DUPLICATE_LIB_OK=TRUE
           source .hunyuan3d_venv/bin/activate
+          lscpu | grep -iE "model name|cpu\(s\):|bf16|avx512" || true
           python -u run_hunyuan3d_cpu.py
           du -sh .hunyuan3d_src .hunyuan3d_venv .cache/hy3dgen .cache/u2net 2>/dev/null || true
 
