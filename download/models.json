@@ -16,6 +16,48 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/dragon_single_demo_hunyuan.glb"
     },
     {
+      "id": "mmorpg_greatsword_hunyuan.glb",
+      "filename": "mmorpg_greatsword_hunyuan.glb",
+      "name": "mmorpg_greatsword",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 890728,
+      "updatedAt": null,
+      "modelUrl": "download/mmorpg_greatsword_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/mmorpg_greatsword_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/mmorpg_greatsword_hunyuan.glb",
+      "thumbUrl": "input/mmorpg_greatsword.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/mmorpg_greatsword.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/mmorpg_greatsword_hunyuan.glb"
+    },
+    {
+      "id": "mmorpg_knight_armor_hunyuan.glb",
+      "filename": "mmorpg_knight_armor_hunyuan.glb",
+      "name": "mmorpg_knight_armor",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 8562380,
+      "updatedAt": null,
+      "modelUrl": "download/mmorpg_knight_armor_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/mmorpg_knight_armor_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/mmorpg_knight_armor_hunyuan.glb",
+      "thumbUrl": "input/mmorpg_knight_armor.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/mmorpg_knight_armor.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/mmorpg_knight_armor_hunyuan.glb"
+    },
+    {
+      "id": "mmorpg_royal_shield_hunyuan.glb",
+      "filename": "mmorpg_royal_shield_hunyuan.glb",
+      "name": "mmorpg_royal_shield",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 3902480,
+      "updatedAt": null,
+      "modelUrl": "download/mmorpg_royal_shield_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/mmorpg_royal_shield_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/mmorpg_royal_shield_hunyuan.glb",
+      "thumbUrl": "input/mmorpg_royal_shield.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/mmorpg_royal_shield.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/mmorpg_royal_shield_hunyuan.glb"
+    },
+    {
       "id": "scout_mech_mv_sheet_hunyuan.glb",
       "filename": "scout_mech_mv_sheet_hunyuan.glb",
       "name": "scout_mech_mv_sheet",
