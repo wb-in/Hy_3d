@@ -450,6 +450,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/32_tavern_lantern_hunyuan.glb"
     },
     {
+      "id": "33_health_potion_hunyuan.glb",
+      "filename": "33_health_potion_hunyuan.glb",
+      "name": "33_health_potion",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7237820,
+      "updatedAt": null,
+      "modelUrl": "download/33_health_potion_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/33_health_potion_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/33_health_potion_hunyuan.glb",
+      "thumbUrl": "input/33_health_potion.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/33_health_potion.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/33_health_potion_hunyuan.glb"
+    },
+    {
       "id": "34_blue_mana_flask_hunyuan.glb",
       "filename": "34_blue_mana_flask_hunyuan.glb",
       "name": "34_blue_mana_flask",
