@@ -100,15 +100,33 @@ jobs:
           FORCE_REBUILD: ${{ inputs.force_rebuild }}
         run: python3 guard.py
 
-      - name: Ensure sufficient free disk space for Hunyuan3D-2mv-Turbo cache
+      - name: Free disk space & create 20GB swap (Anti-OOM)
         run: |
-          AVAIL_GB=$(df -BG --output=avail "$GITHUB_WORKSPACE" | tail -n 1 | tr -dc '0-9')
-          echo "Available disk before cleanup: ${AVAIL_GB} GB"
-          if [ "$AVAIL_GB" -lt 26 ]; then
-            echo "Freeing unused runner toolchains (.NET, GHC, Android SDK, Boost)..."
-            sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost || true
-            df -h "$GITHUB_WORKSPACE"
+          echo "=== Disk & Memory BEFORE ==="
+          df -h "$GITHUB_WORKSPACE" / || true
+          free -h || true
+          echo "Freeing unused runner toolchains (.NET, GHC, Android SDK, Boost)..."
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/lib/android /usr/local/share/boost || true
+          echo "Replacing default swap with up to 20GB swapfile on freed SSD..."
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile /swapfile || true
+          AVAIL_GB=$(df -BG --output=avail / | tail -n 1 | tr -dc '0-9')
+          echo "Root available after cleanup: ${AVAIL_GB} GB"
+          SWAP_GB=20
+          if [ "$AVAIL_GB" -lt 32 ]; then
+            SWAP_GB=$((AVAIL_GB - 12))
           fi
+          if [ "$SWAP_GB" -ge 8 ]; then
+            sudo fallocate -l "${SWAP_GB}G" /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=$((SWAP_GB * 1024)) status=none
+            sudo chmod 600 /swapfile
+            sudo mkswap /swapfile
+            sudo swapon /swapfile
+          else
+            echo "WARNING: Only ${AVAIL_GB} GB available on /; skipping oversized swapfile."
+          fi
+          echo "=== Disk & Memory AFTER ==="
+          df -h "$GITHUB_WORKSPACE" / || true
+          free -h || true
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -135,7 +153,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .hunyuan3d_venv
-          key: hunyuan3d-2mv-turbo-cpu-venv-v1-py311-${{ hashFiles('requirements-hunyuan3d-cpu.txt') }}
+          key: hunyuan3d-2mv-turbo-cpu-venv-v2-py311-${{ hashFiles('requirements-hunyuan3d-cpu.txt') }}
 
       - name: Build Hunyuan3D-2mv-Turbo CPU virtualenv (if not cached)
         if: steps.cache-hy3d-venv.outputs.cache-hit != 'true'
@@ -143,9 +161,14 @@ jobs:
           python -m venv .hunyuan3d_venv
           source .hunyuan3d_venv/bin/activate
           python -m pip install --upgrade pip setuptools wheel
-          pip install "torch==2.5.1" "torchvision==0.20.1" --index-url https://download.pytorch.org/whl/cpu
-          pip install -r requirements-hunyuan3d-cpu.txt
+          printf "torch==2.5.1+cpu
+torchvision==0.20.1+cpu
+" > /tmp/cpu_constraints.txt
+          pip install "torch==2.5.1+cpu" "torchvision==0.20.1+cpu" --index-url https://download.pytorch.org/whl/cpu
+          pip install -c /tmp/cpu_constraints.txt --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-hunyuan3d-cpu.txt
           pip install --no-deps ./.hunyuan3d_src
+          rm -f /tmp/cpu_constraints.txt
+          python -c "import torch, torchvision; from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline; print('Verified CPU env:', torch.__version__, torchvision.__version__)"
 
       - name: Cache full Hunyuan3D-2mv-Turbo weights, Turbo VAE & rembg u2net
         uses: actions/cache@v4
