@@ -1654,6 +1654,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/19_armored_war_rhino_hunyuan.glb"
     },
     {
+      "id": "200_white_meadow_crane_hunyuan.glb",
+      "filename": "200_white_meadow_crane_hunyuan.glb",
+      "name": "200_white_meadow_crane",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 3981548,
+      "updatedAt": null,
+      "modelUrl": "download/200_white_meadow_crane_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/200_white_meadow_crane_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/200_white_meadow_crane_hunyuan.glb",
+      "thumbUrl": "input/200_white_meadow_crane.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/200_white_meadow_crane.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/200_white_meadow_crane_hunyuan.glb"
+    },
+    {
       "id": "20_golden_griffin_hunyuan.glb",
       "filename": "20_golden_griffin_hunyuan.glb",
       "name": "20_golden_griffin",
@@ -2648,6 +2662,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/90_fantasy_street_lamp_hunyuan.glb"
     },
     {
+      "id": "91_wooden_bridge_arch_hunyuan.glb",
+      "filename": "91_wooden_bridge_arch_hunyuan.glb",
+      "name": "91_wooden_bridge_arch",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 5527748,
+      "updatedAt": null,
+      "modelUrl": "download/91_wooden_bridge_arch_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/91_wooden_bridge_arch_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/91_wooden_bridge_arch_hunyuan.glb",
+      "thumbUrl": "input/91_wooden_bridge_arch.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/91_wooden_bridge_arch.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/91_wooden_bridge_arch_hunyuan.glb"
+    },
+    {
       "id": "92_wooden_supply_cart_hunyuan.glb",
       "filename": "92_wooden_supply_cart_hunyuan.glb",
       "name": "92_wooden_supply_cart",
@@ -2688,6 +2716,20 @@
       "thumbUrl": "input/94_cyber_vending_machine.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/94_cyber_vending_machine.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/94_cyber_vending_machine_hunyuan.glb"
+    },
+    {
+      "id": "95_scifi_energy_generator_hunyuan.glb",
+      "filename": "95_scifi_energy_generator_hunyuan.glb",
+      "name": "95_scifi_energy_generator",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 10555868,
+      "updatedAt": null,
+      "modelUrl": "download/95_scifi_energy_generator_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/95_scifi_energy_generator_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/95_scifi_energy_generator_hunyuan.glb",
+      "thumbUrl": "input/95_scifi_energy_generator.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/95_scifi_energy_generator.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/95_scifi_energy_generator_hunyuan.glb"
     },
     {
       "id": "96_red_fire_hydrant_hunyuan.glb",
