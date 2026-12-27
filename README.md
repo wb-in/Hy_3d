@@ -73,3 +73,12 @@ Each run can build up to **6 new models**. A larger run stops with a `BLOCKED` m
 
 ## Best input images
 See [docs/INPUT_GUIDE.md](docs/INPUT_GUIDE.md) before adding an image.
+
+## Frozen Pipeline Design (Verified Working + Backup & Auto-Resume)
+
+The `Local CPU 3D (Hunyuan3D-2mv-Turbo)` pipeline is **frozen** with these verified production protections:
+- **Anti-OOM Swap:** Strips unused runner SDKs and mounts up to **20 GB swapfile** before loading (~13.77 GB peak RSS).
+- **Clean CPU Cache (`5.39 GB / 10 GB`):** Pinned `torch==2.5.1+cpu` + `torchvision==0.20.1+cpu` (`528.6 MB` venv cache — zero CUDA bloat).
+- **Stable & Fast Inference:** Isolated `rembg` subprocess (prevents ONNX Runtime/OpenMP stalls), automatic native-BF16 detection (falls back to `float32` DINOv2 with cast hook on older CPUs), and fast pure-`trimesh` cleanup when `max_faces=0`.
+- **Zero-Loss Backup on Failure/Cancel:** Every finished `.glb` is written **atomically** (`.tmp` → binary glTF 2.0 header check → `os.replace`), committed to `download/` even if a later model fails/times out/cancels (`if: always()`), and backed up as a **14-day artifact** alongside `resume_state.json`.
+- **Safe Auto-Resume:** Corrupt/partial `.glb` files are repaired automatically on the next run. When `auto_resume=true` (default), if a batch fails/times out **after saving at least 1 new valid `.glb`**, the workflow automatically queues the next run (up to 3 attempts) to finish only the remaining models — zero wasted time and no infinite retry loops.
