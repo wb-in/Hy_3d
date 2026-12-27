@@ -436,6 +436,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/31_rune_spellbook_hunyuan.glb"
     },
     {
+      "id": "32_tavern_lantern_hunyuan.glb",
+      "filename": "32_tavern_lantern_hunyuan.glb",
+      "name": "32_tavern_lantern",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 5940380,
+      "updatedAt": null,
+      "modelUrl": "download/32_tavern_lantern_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/32_tavern_lantern_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/32_tavern_lantern_hunyuan.glb",
+      "thumbUrl": "input/32_tavern_lantern.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/32_tavern_lantern.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/32_tavern_lantern_hunyuan.glb"
+    },
+    {
       "id": "34_blue_mana_flask_hunyuan.glb",
       "filename": "34_blue_mana_flask_hunyuan.glb",
       "name": "34_blue_mana_flask",
@@ -478,6 +492,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/36_gold_coin_sack_hunyuan.glb"
     },
     {
+      "id": "37_wooden_ale_barrel_hunyuan.glb",
+      "filename": "37_wooden_ale_barrel_hunyuan.glb",
+      "name": "37_wooden_ale_barrel",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 9308780,
+      "updatedAt": null,
+      "modelUrl": "download/37_wooden_ale_barrel_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/37_wooden_ale_barrel_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/37_wooden_ale_barrel_hunyuan.glb",
+      "thumbUrl": "input/37_wooden_ale_barrel.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/37_wooden_ale_barrel.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/37_wooden_ale_barrel_hunyuan.glb"
+    },
+    {
       "id": "38_healing_shrine_statue_hunyuan.glb",
       "filename": "38_healing_shrine_statue_hunyuan.glb",
       "name": "38_healing_shrine_statue",
@@ -490,6 +518,20 @@
       "thumbUrl": "input/38_healing_shrine_statue.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/38_healing_shrine_statue.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/38_healing_shrine_statue_hunyuan.glb"
+    },
+    {
+      "id": "39_medieval_camp_tent_hunyuan.glb",
+      "filename": "39_medieval_camp_tent_hunyuan.glb",
+      "name": "39_medieval_camp_tent",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7602212,
+      "updatedAt": null,
+      "modelUrl": "download/39_medieval_camp_tent_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/39_medieval_camp_tent_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/39_medieval_camp_tent_hunyuan.glb",
+      "thumbUrl": "input/39_medieval_camp_tent.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/39_medieval_camp_tent.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/39_medieval_camp_tent_hunyuan.glb"
     },
     {
       "id": "40_iron_fire_brazier_hunyuan.glb",
