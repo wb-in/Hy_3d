@@ -450,8 +450,14 @@ def refine_geometry(mesh, max_faces: int = 0):
         mesh = DegenerateFaceRemover()(mesh)
     except Exception as exc:
         print(f"  [refine] hy3dgen postprocessor fallback ({exc}); using trimesh cleanup.")
-        mesh.remove_degenerate_faces()
-        mesh.remove_duplicate_faces()
+        if hasattr(mesh, "remove_degenerate_faces"):
+            mesh.remove_degenerate_faces()
+        else:
+            mesh.update_faces(mesh.nondegenerate_faces())
+        if hasattr(mesh, "remove_duplicate_faces"):
+            mesh.remove_duplicate_faces()
+        else:
+            mesh.update_faces(mesh.unique_faces())
         mesh.remove_unreferenced_vertices()
         mesh = _remove_small_components(mesh)
 
