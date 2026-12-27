@@ -240,6 +240,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/107_hellhound_beast_hunyuan.glb"
     },
     {
+      "id": "108_void_demon_wraith_hunyuan.glb",
+      "filename": "108_void_demon_wraith_hunyuan.glb",
+      "name": "108_void_demon_wraith",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 4480328,
+      "updatedAt": null,
+      "modelUrl": "download/108_void_demon_wraith_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/108_void_demon_wraith_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/108_void_demon_wraith_hunyuan.glb",
+      "thumbUrl": "input/108_void_demon_wraith.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/108_void_demon_wraith.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/108_void_demon_wraith_hunyuan.glb"
+    },
+    {
       "id": "109_mummy_guardian_hunyuan.glb",
       "filename": "109_mummy_guardian_hunyuan.glb",
       "name": "109_mummy_guardian",
@@ -660,6 +674,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/135_tactical_humvee_apc_hunyuan.glb"
     },
     {
+      "id": "136_heavy_combat_helicopter_hunyuan.glb",
+      "filename": "136_heavy_combat_helicopter_hunyuan.glb",
+      "name": "136_heavy_combat_helicopter",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 8163968,
+      "updatedAt": null,
+      "modelUrl": "download/136_heavy_combat_helicopter_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/136_heavy_combat_helicopter_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/136_heavy_combat_helicopter_hunyuan.glb",
+      "thumbUrl": "input/136_heavy_combat_helicopter.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/136_heavy_combat_helicopter.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/136_heavy_combat_helicopter_hunyuan.glb"
+    },
+    {
       "id": "137_white_service_android_hunyuan.glb",
       "filename": "137_white_service_android_hunyuan.glb",
       "name": "137_white_service_android",
@@ -772,6 +800,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/143_quad_rotor_cargo_drone_hunyuan.glb"
     },
     {
+      "id": "144_robotic_guard_dog_hunyuan.glb",
+      "filename": "144_robotic_guard_dog_hunyuan.glb",
+      "name": "144_robotic_guard_dog",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7770032,
+      "updatedAt": null,
+      "modelUrl": "download/144_robotic_guard_dog_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/144_robotic_guard_dog_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/144_robotic_guard_dog_hunyuan.glb",
+      "thumbUrl": "input/144_robotic_guard_dog.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/144_robotic_guard_dog.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/144_robotic_guard_dog_hunyuan.glb"
+    },
+    {
       "id": "145_tactical_assault_rifle_hunyuan.glb",
       "filename": "145_tactical_assault_rifle_hunyuan.glb",
       "name": "145_tactical_assault_rifle",
@@ -812,6 +854,20 @@
       "thumbUrl": "input/147_chrome_revolver_pistol.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/147_chrome_revolver_pistol.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/147_chrome_revolver_pistol_hunyuan.glb"
+    },
+    {
+      "id": "148_compact_submachine_gun_hunyuan.glb",
+      "filename": "148_compact_submachine_gun_hunyuan.glb",
+      "name": "148_compact_submachine_gun",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 1893892,
+      "updatedAt": null,
+      "modelUrl": "download/148_compact_submachine_gun_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/148_compact_submachine_gun_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/148_compact_submachine_gun_hunyuan.glb",
+      "thumbUrl": "input/148_compact_submachine_gun.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/148_compact_submachine_gun.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/148_compact_submachine_gun_hunyuan.glb"
     },
     {
       "id": "149_plasma_pulse_rifle_hunyuan.glb",
@@ -870,6 +926,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/151_retro_ray_blaster_hunyuan.glb"
     },
     {
+      "id": "152_triple_barrel_minigun_hunyuan.glb",
+      "filename": "152_triple_barrel_minigun_hunyuan.glb",
+      "name": "152_triple_barrel_minigun",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 4206596,
+      "updatedAt": null,
+      "modelUrl": "download/152_triple_barrel_minigun_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/152_triple_barrel_minigun_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/152_triple_barrel_minigun_hunyuan.glb",
+      "thumbUrl": "input/152_triple_barrel_minigun.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/152_triple_barrel_minigun.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/152_triple_barrel_minigun_hunyuan.glb"
+    },
+    {
       "id": "153_frag_hand_grenade_hunyuan.glb",
       "filename": "153_frag_hand_grenade_hunyuan.glb",
       "name": "153_frag_hand_grenade",
@@ -910,6 +980,20 @@
       "thumbUrl": "input/155_scifi_plasma_grenade.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/155_scifi_plasma_grenade.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/155_scifi_plasma_grenade_hunyuan.glb"
+    },
+    {
+      "id": "156_dynamite_bundle_hunyuan.glb",
+      "filename": "156_dynamite_bundle_hunyuan.glb",
+      "name": "156_dynamite_bundle",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7623020,
+      "updatedAt": null,
+      "modelUrl": "download/156_dynamite_bundle_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/156_dynamite_bundle_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/156_dynamite_bundle_hunyuan.glb",
+      "thumbUrl": "input/156_dynamite_bundle.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/156_dynamite_bundle.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/156_dynamite_bundle_hunyuan.glb"
     },
     {
       "id": "157_naval_spiked_mine_hunyuan.glb",
@@ -966,6 +1050,20 @@
       "thumbUrl": "input/15_royal_stag.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/15_royal_stag.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/15_royal_stag_hunyuan.glb"
+    },
+    {
+      "id": "160_land_mine_disc_hunyuan.glb",
+      "filename": "160_land_mine_disc_hunyuan.glb",
+      "name": "160_land_mine_disc",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 5749076,
+      "updatedAt": null,
+      "modelUrl": "download/160_land_mine_disc_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/160_land_mine_disc_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/160_land_mine_disc_hunyuan.glb",
+      "thumbUrl": "input/160_land_mine_disc.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/160_land_mine_disc.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/160_land_mine_disc_hunyuan.glb"
     },
     {
       "id": "16_grizzly_bear_hunyuan.glb",
@@ -1318,6 +1416,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/40_iron_fire_brazier_hunyuan.glb"
     },
     {
+      "id": "41_frost_dagger_hunyuan.glb",
+      "filename": "41_frost_dagger_hunyuan.glb",
+      "name": "41_frost_dagger",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 1104496,
+      "updatedAt": null,
+      "modelUrl": "download/41_frost_dagger_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/41_frost_dagger_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/41_frost_dagger_hunyuan.glb",
+      "thumbUrl": "input/41_frost_dagger.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/41_frost_dagger.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/41_frost_dagger_hunyuan.glb"
+    },
+    {
       "id": "42_dwarven_crossbow_hunyuan.glb",
       "filename": "42_dwarven_crossbow_hunyuan.glb",
       "name": "42_dwarven_crossbow",
@@ -1330,6 +1442,48 @@
       "thumbUrl": "input/42_dwarven_crossbow.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/42_dwarven_crossbow.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/42_dwarven_crossbow_hunyuan.glb"
+    },
+    {
+      "id": "43_flanged_mace_hunyuan.glb",
+      "filename": "43_flanged_mace_hunyuan.glb",
+      "name": "43_flanged_mace",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 1559680,
+      "updatedAt": null,
+      "modelUrl": "download/43_flanged_mace_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/43_flanged_mace_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/43_flanged_mace_hunyuan.glb",
+      "thumbUrl": "input/43_flanged_mace.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/43_flanged_mace.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/43_flanged_mace_hunyuan.glb"
+    },
+    {
+      "id": "44_druid_scythe_hunyuan.glb",
+      "filename": "44_druid_scythe_hunyuan.glb",
+      "name": "44_druid_scythe",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 1226896,
+      "updatedAt": null,
+      "modelUrl": "download/44_druid_scythe_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/44_druid_scythe_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/44_druid_scythe_hunyuan.glb",
+      "thumbUrl": "input/44_druid_scythe.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/44_druid_scythe.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/44_druid_scythe_hunyuan.glb"
+    },
+    {
+      "id": "45_dragonscale_chestplate_hunyuan.glb",
+      "filename": "45_dragonscale_chestplate_hunyuan.glb",
+      "name": "45_dragonscale_chestplate",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 8641028,
+      "updatedAt": null,
+      "modelUrl": "download/45_dragonscale_chestplate_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/45_dragonscale_chestplate_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/45_dragonscale_chestplate_hunyuan.glb",
+      "thumbUrl": "input/45_dragonscale_chestplate.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/45_dragonscale_chestplate.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/45_dragonscale_chestplate_hunyuan.glb"
     },
     {
       "id": "46_ranger_leather_brigandine_hunyuan.glb",
@@ -1346,6 +1500,48 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/46_ranger_leather_brigandine_hunyuan.glb"
     },
     {
+      "id": "47_paladin_plate_cuirass_hunyuan.glb",
+      "filename": "47_paladin_plate_cuirass_hunyuan.glb",
+      "name": "47_paladin_plate_cuirass",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 8639588,
+      "updatedAt": null,
+      "modelUrl": "download/47_paladin_plate_cuirass_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/47_paladin_plate_cuirass_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/47_paladin_plate_cuirass_hunyuan.glb",
+      "thumbUrl": "input/47_paladin_plate_cuirass.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/47_paladin_plate_cuirass.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/47_paladin_plate_cuirass_hunyuan.glb"
+    },
+    {
+      "id": "48_bone_necromancer_cuirass_hunyuan.glb",
+      "filename": "48_bone_necromancer_cuirass_hunyuan.glb",
+      "name": "48_bone_necromancer_cuirass",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 12065204,
+      "updatedAt": null,
+      "modelUrl": "download/48_bone_necromancer_cuirass_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/48_bone_necromancer_cuirass_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/48_bone_necromancer_cuirass_hunyuan.glb",
+      "thumbUrl": "input/48_bone_necromancer_cuirass.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/48_bone_necromancer_cuirass.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/48_bone_necromancer_cuirass_hunyuan.glb"
+    },
+    {
+      "id": "49_archmage_velvet_robe_hunyuan.glb",
+      "filename": "49_archmage_velvet_robe_hunyuan.glb",
+      "name": "49_archmage_velvet_robe",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 10778724,
+      "updatedAt": null,
+      "modelUrl": "download/49_archmage_velvet_robe_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/49_archmage_velvet_robe_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/49_archmage_velvet_robe_hunyuan.glb",
+      "thumbUrl": "input/49_archmage_velvet_robe.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/49_archmage_velvet_robe.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/49_archmage_velvet_robe_hunyuan.glb"
+    },
+    {
       "id": "50_elven_forest_tunic_hunyuan.glb",
       "filename": "50_elven_forest_tunic_hunyuan.glb",
       "name": "50_elven_forest_tunic",
@@ -1358,6 +1554,48 @@
       "thumbUrl": "input/50_elven_forest_tunic.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/50_elven_forest_tunic.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/50_elven_forest_tunic_hunyuan.glb"
+    },
+    {
+      "id": "51_noble_royal_doublet_hunyuan.glb",
+      "filename": "51_noble_royal_doublet_hunyuan.glb",
+      "name": "51_noble_royal_doublet",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 11117408,
+      "updatedAt": null,
+      "modelUrl": "download/51_noble_royal_doublet_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/51_noble_royal_doublet_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/51_noble_royal_doublet_hunyuan.glb",
+      "thumbUrl": "input/51_noble_royal_doublet.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/51_noble_royal_doublet.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/51_noble_royal_doublet_hunyuan.glb"
+    },
+    {
+      "id": "52_shadow_assassin_coat_hunyuan.glb",
+      "filename": "52_shadow_assassin_coat_hunyuan.glb",
+      "name": "52_shadow_assassin_coat",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7114988,
+      "updatedAt": null,
+      "modelUrl": "download/52_shadow_assassin_coat_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/52_shadow_assassin_coat_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/52_shadow_assassin_coat_hunyuan.glb",
+      "thumbUrl": "input/52_shadow_assassin_coat.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/52_shadow_assassin_coat.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/52_shadow_assassin_coat_hunyuan.glb"
+    },
+    {
+      "id": "53_steel_plate_gauntlet_hunyuan.glb",
+      "filename": "53_steel_plate_gauntlet_hunyuan.glb",
+      "name": "53_steel_plate_gauntlet",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 4770872,
+      "updatedAt": null,
+      "modelUrl": "download/53_steel_plate_gauntlet_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/53_steel_plate_gauntlet_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/53_steel_plate_gauntlet_hunyuan.glb",
+      "thumbUrl": "input/53_steel_plate_gauntlet.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/53_steel_plate_gauntlet.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/53_steel_plate_gauntlet_hunyuan.glb"
     },
     {
       "id": "54_assassin_leather_glove_hunyuan.glb",
@@ -1374,6 +1612,48 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/54_assassin_leather_glove_hunyuan.glb"
     },
     {
+      "id": "55_frost_mage_mitt_hunyuan.glb",
+      "filename": "55_frost_mage_mitt_hunyuan.glb",
+      "name": "55_frost_mage_mitt",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 4846988,
+      "updatedAt": null,
+      "modelUrl": "download/55_frost_mage_mitt_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/55_frost_mage_mitt_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/55_frost_mage_mitt_hunyuan.glb",
+      "thumbUrl": "input/55_frost_mage_mitt.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/55_frost_mage_mitt.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/55_frost_mage_mitt_hunyuan.glb"
+    },
+    {
+      "id": "56_obsidian_claw_gauntlet_hunyuan.glb",
+      "filename": "56_obsidian_claw_gauntlet_hunyuan.glb",
+      "name": "56_obsidian_claw_gauntlet",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 4885016,
+      "updatedAt": null,
+      "modelUrl": "download/56_obsidian_claw_gauntlet_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/56_obsidian_claw_gauntlet_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/56_obsidian_claw_gauntlet_hunyuan.glb",
+      "thumbUrl": "input/56_obsidian_claw_gauntlet.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/56_obsidian_claw_gauntlet.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/56_obsidian_claw_gauntlet_hunyuan.glb"
+    },
+    {
+      "id": "57_knight_plate_greave_boot_hunyuan.glb",
+      "filename": "57_knight_plate_greave_boot_hunyuan.glb",
+      "name": "57_knight_plate_greave_boot",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 6210308,
+      "updatedAt": null,
+      "modelUrl": "download/57_knight_plate_greave_boot_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/57_knight_plate_greave_boot_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/57_knight_plate_greave_boot_hunyuan.glb",
+      "thumbUrl": "input/57_knight_plate_greave_boot.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/57_knight_plate_greave_boot.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/57_knight_plate_greave_boot_hunyuan.glb"
+    },
+    {
       "id": "58_ranger_cuffed_leather_boot_hunyuan.glb",
       "filename": "58_ranger_cuffed_leather_boot_hunyuan.glb",
       "name": "58_ranger_cuffed_leather_boot",
@@ -1388,6 +1668,48 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/58_ranger_cuffed_leather_boot_hunyuan.glb"
     },
     {
+      "id": "59_arcane_silk_slipper_hunyuan.glb",
+      "filename": "59_arcane_silk_slipper_hunyuan.glb",
+      "name": "59_arcane_silk_slipper",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 8641676,
+      "updatedAt": null,
+      "modelUrl": "download/59_arcane_silk_slipper_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/59_arcane_silk_slipper_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/59_arcane_silk_slipper_hunyuan.glb",
+      "thumbUrl": "input/59_arcane_silk_slipper.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/59_arcane_silk_slipper.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/59_arcane_silk_slipper_hunyuan.glb"
+    },
+    {
+      "id": "60_fur_lined_nordic_boot_hunyuan.glb",
+      "filename": "60_fur_lined_nordic_boot_hunyuan.glb",
+      "name": "60_fur_lined_nordic_boot",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 9370028,
+      "updatedAt": null,
+      "modelUrl": "download/60_fur_lined_nordic_boot_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/60_fur_lined_nordic_boot_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/60_fur_lined_nordic_boot_hunyuan.glb",
+      "thumbUrl": "input/60_fur_lined_nordic_boot.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/60_fur_lined_nordic_boot.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/60_fur_lined_nordic_boot_hunyuan.glb"
+    },
+    {
+      "id": "61_winged_valkyrie_helm_hunyuan.glb",
+      "filename": "61_winged_valkyrie_helm_hunyuan.glb",
+      "name": "61_winged_valkyrie_helm",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 8675396,
+      "updatedAt": null,
+      "modelUrl": "download/61_winged_valkyrie_helm_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/61_winged_valkyrie_helm_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/61_winged_valkyrie_helm_hunyuan.glb",
+      "thumbUrl": "input/61_winged_valkyrie_helm.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/61_winged_valkyrie_helm.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/61_winged_valkyrie_helm_hunyuan.glb"
+    },
+    {
       "id": "62_wizard_pointed_hat_hunyuan.glb",
       "filename": "62_wizard_pointed_hat_hunyuan.glb",
       "name": "62_wizard_pointed_hat",
@@ -1400,6 +1722,20 @@
       "thumbUrl": "input/62_wizard_pointed_hat.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/62_wizard_pointed_hat.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/62_wizard_pointed_hat_hunyuan.glb"
+    },
+    {
+      "id": "63_viking_horned_helmet_hunyuan.glb",
+      "filename": "63_viking_horned_helmet_hunyuan.glb",
+      "name": "63_viking_horned_helmet",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 8047052,
+      "updatedAt": null,
+      "modelUrl": "download/63_viking_horned_helmet_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/63_viking_horned_helmet_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/63_viking_horned_helmet_hunyuan.glb",
+      "thumbUrl": "input/63_viking_horned_helmet.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/63_viking_horned_helmet.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/63_viking_horned_helmet_hunyuan.glb"
     },
     {
       "id": "dragon_single_demo_hunyuan.glb",
