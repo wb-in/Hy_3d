@@ -529,20 +529,21 @@ def pre_remove_bg_isolated(views: dict[str, Image.Image], u2net_home: Path, labe
             view_img.convert("RGBA").save(p_in)
             in_paths[tag] = str(p_in)
             out_paths[tag] = str(p_out)
-        script = (
-            "import json, os, numpy as np; "
-            "from PIL import Image; "
-            "from rembg import new_session, remove; "
-            "os.environ['U2NET_HOME'] = " + repr(str(u2net_home)) + "; "
-            "sess = new_session('u2net'); "
-            "pairs = json.loads(" + repr(json.dumps(list(zip(in_paths.keys(), in_paths.values(), out_paths.values())))) + "); "
-            "for tag, pin, pout in pairs:\n"
-            "    im = Image.open(pin).convert('RGBA')\n"
-            "    out = remove(im, session=sess).convert('RGBA')\n"
-            "    if not np.any(np.array(out)[..., 3] > 16):\n"
-            "        raise RuntimeError(f'Empty mask for {tag}')\n"
-            "    out.save(pout)\n"
-        )
+        pairs_json = json.dumps(list(zip(in_paths.keys(), in_paths.values(), out_paths.values())))
+        script = "\n".join([
+            "import json, os, numpy as np",
+            "from PIL import Image",
+            "from rembg import new_session, remove",
+            f"os.environ['U2NET_HOME'] = {str(u2net_home)!r}",
+            "sess = new_session('u2net')",
+            f"pairs = json.loads({pairs_json!r})",
+            "for tag, pin, pout in pairs:",
+            "    im = Image.open(pin).convert('RGBA')",
+            "    out = remove(im, session=sess).convert('RGBA')",
+            "    if not np.any(np.array(out)[..., 3] > 16):",
+            "        raise RuntimeError(f'Empty mask for {tag}')",
+            "    out.save(pout)",
+        ])
         print(f"  [rembg] Removing background in isolated subprocess for {label} ({list(views.keys())})...", flush=True)
         subprocess.run([sys.executable, "-u", "-c", script], check=True)
         result = {}
