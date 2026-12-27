@@ -72,9 +72,20 @@ on:
         required: false
         type: boolean
         default: false
+      auto_resume:
+        description: "On partial failure/timeout, auto-backup completed GLBs and resume remaining models (max 3x)"
+        required: false
+        type: boolean
+        default: true
+      resume_attempt:
+        description: "Internal counter for automatic resume attempts (leave at 0)"
+        required: false
+        type: string
+        default: "0"
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: local-cpu-hunyuan3d-${{ github.ref }}
@@ -227,10 +238,27 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f download/*.glb.tmp download/.*.glb.tmp
+          python3 - << 'GLBCHK'
+          import struct
+          from pathlib import Path
+          for p in sorted(Path("download").glob("*_hunyuan.glb")):
+              data_sz = p.stat().st_size if p.is_file() else 0
+              ok = False
+              if data_sz >= 20:
+                  with p.open("rb") as f:
+                      hdr = f.read(12)
+                  if len(hdr) == 12:
+                      magic, ver, decl = struct.unpack("<4sII", hdr)
+                      ok = (magic == b"glTF" and ver == 2 and decl == data_sz)
+              if not ok:
+                  print(f"[backup-guard] Removing incomplete/corrupt GLB before commit: {p}")
+                  p.unlink(missing_ok=True)
+          GLBCHK
           if compgen -G "download/*_hunyuan.glb" > /dev/null; then
             git add download/*_hunyuan.glb
           else
-            echo "No *_hunyuan.glb files found to back up."
+            echo "No valid *_hunyuan.glb files found to back up."
           fi
           if ! git diff --cached --quiet; then
             git commit -m "Add local CPU Hunyuan3D-2mv-Turbo 3D assets to download/"
@@ -283,10 +311,94 @@ jobs:
             sleep 5
           done
 
-      - name: Upload download/ folder as artifact
+      - name: Upload backup & resume artifact (valid GLBs + resume_state.json)
         if: always() && inputs.cache_only != true
         uses: actions/upload-artifact@v4
         with:
           name: 3d-models-local-hunyuan3d
-          path: download/*_hunyuan.glb
+          retention-days: 14
+          path: |
+            download/*_hunyuan.glb
+            .cache/hy3dgen/resume_state.json
           if-no-files-found: ignore
+
+      - name: Auto-resume remaining models if failed after making progress
+        if: always() && inputs.cache_only != true && inputs.auto_resume != false
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CUR_ATTEMPT: ${{ inputs.resume_attempt || '0' }}
+          IN_STEPS: ${{ inputs.num_inference_steps || '5' }}
+          IN_OCTREE: ${{ inputs.octree_resolution || '256' }}
+          IN_CHUNKS: ${{ inputs.num_chunks || '8000' }}
+          IN_GUIDANCE: ${{ inputs.guidance_scale || '5.0' }}
+          IN_SEED: ${{ inputs.seed || '42' }}
+          IN_DTYPE: ${{ inputs.dtype || 'bfloat16' }}
+          IN_FLASHVDM: ${{ inputs.enable_flashvdm }}
+          IN_MAX_FACES: ${{ inputs.max_faces || '0' }}
+          IN_REMOVE_BG: ${{ inputs.remove_bg }}
+          IN_CROP_SHEET: ${{ inputs.crop_sheet_views }}
+        run: |
+          python3 - << 'RESUMEPY'
+          import json, os, subprocess, struct
+          from pathlib import Path
+
+          state_path = Path(".cache/hy3dgen/resume_state.json")
+          if not state_path.is_file():
+              print("[auto-resume] No resume_state.json found; skipping auto-resume.")
+              raise SystemExit(0)
+
+          state = json.loads(state_path.read_text(encoding="utf-8"))
+          made_progress = bool(state.get("madeProgress"))
+          attempt = int(str(os.environ.get("CUR_ATTEMPT") or "0").strip() or "0")
+
+          def valid_glb(p: Path) -> bool:
+              if not p.is_file() or p.stat().st_size < 20:
+                  return False
+              with p.open("rb") as f:
+                  h = f.read(12)
+              if len(h) != 12:
+                  return False
+              m, v, dl = struct.unpack("<4sII", h)
+              return m == b"glTF" and v == 2 and dl == p.stat().st_size
+
+          exts = {".png", ".jpg", ".jpeg", ".webp"}
+          inp = Path("input")
+          dl = Path("download")
+          remaining = [
+              p.name for p in sorted(inp.iterdir())
+              if p.is_file() and p.suffix.lower() in exts and not valid_glb(dl / f"{p.stem}_hunyuan.glb")
+          ] if inp.exists() else []
+
+          print(f"[auto-resume] madeProgress={made_progress}, remaining={len(remaining)} ({remaining}), attempt={attempt}/3")
+          if not remaining:
+              print("[auto-resume] All models are complete & backed up. Done!")
+              raise SystemExit(0)
+          if not made_progress:
+              print("[auto-resume] Zero new models completed this run — stopping to avoid retry loop. Check logs and re-run manually after fixing.")
+              raise SystemExit(0)
+          if attempt >= 3:
+              print("[auto-resume] Reached max 3 auto-resume attempts. Remaining models kept safely for manual run.")
+              raise SystemExit(0)
+
+          next_attempt = str(attempt + 1)
+          cmd = [
+              "gh", "workflow", "run", "local-cpu-hunyuan3d.yml",
+              "--ref", "main",
+              "-f", f"num_inference_steps={os.environ['IN_STEPS']}",
+              "-f", f"octree_resolution={os.environ['IN_OCTREE']}",
+              "-f", f"num_chunks={os.environ['IN_CHUNKS']}",
+              "-f", f"guidance_scale={os.environ['IN_GUIDANCE']}",
+              "-f", f"seed={os.environ['IN_SEED']}",
+              "-f", f"dtype={os.environ['IN_DTYPE']}",
+              "-f", f"enable_flashvdm={os.environ.get('IN_FLASHVDM') != 'false' and 'true' or 'false'}",
+              "-f", f"max_faces={os.environ['IN_MAX_FACES']}",
+              "-f", f"remove_bg={os.environ.get('IN_REMOVE_BG') != 'false' and 'true' or 'false'}",
+              "-f", f"crop_sheet_views={os.environ.get('IN_CROP_SHEET') != 'false' and 'true' or 'false'}",
+              "-f", "force_rebuild=false",
+              "-f", "cache_only=false",
+              "-f", "auto_resume=true",
+              "-f", f"resume_attempt={next_attempt}",
+          ]
+          print(f"[auto-resume] Queuing resume run #{next_attempt} for remaining model(s): {remaining}")
+          subprocess.run(cmd, check=True)
+          RESUMEPY
