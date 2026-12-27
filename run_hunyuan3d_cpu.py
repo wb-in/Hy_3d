@@ -23,6 +23,7 @@ import hashlib
 import json
 import os
 import resource
+import faulthandler
 import sys
 import time
 import traceback
@@ -440,29 +441,39 @@ def _remove_small_components(mesh, min_face_ratio: float = 0.005):
     return mesh
 
 
+def _trimesh_cleanup(mesh):
+    """Fast pure-trimesh 4.x compatible cleanup (no PyMeshLab/Qt/OpenGL dependency)."""
+    if hasattr(mesh, "remove_degenerate_faces"):
+        mesh.remove_degenerate_faces()
+    else:
+        mesh.update_faces(mesh.nondegenerate_faces())
+    if hasattr(mesh, "remove_duplicate_faces"):
+        mesh.remove_duplicate_faces()
+    else:
+        mesh.update_faces(mesh.unique_faces())
+    mesh.remove_unreferenced_vertices()
+    return _remove_small_components(mesh)
+
+
 def refine_geometry(mesh, max_faces: int = 0):
     """Clean degenerate faces, tiny floaters, orientation, and optionally reduce triangle count."""
     import trimesh
-    from hy3dgen.shapegen import FaceReducer, DegenerateFaceRemover, FloaterRemover
 
-    try:
-        mesh = FloaterRemover()(mesh)
-        mesh = DegenerateFaceRemover()(mesh)
-    except Exception as exc:
-        print(f"  [refine] hy3dgen postprocessor fallback ({exc}); using trimesh cleanup.")
-        if hasattr(mesh, "remove_degenerate_faces"):
-            mesh.remove_degenerate_faces()
-        else:
-            mesh.update_faces(mesh.nondegenerate_faces())
-        if hasattr(mesh, "remove_duplicate_faces"):
-            mesh.remove_duplicate_faces()
-        else:
-            mesh.update_faces(mesh.unique_faces())
-        mesh.remove_unreferenced_vertices()
-        mesh = _remove_small_components(mesh)
+    if max_faces > 0:
+        try:
+            from hy3dgen.shapegen import FaceReducer, DegenerateFaceRemover, FloaterRemover
+            mesh = FloaterRemover()(mesh)
+            mesh = DegenerateFaceRemover()(mesh)
+        except Exception as exc:
+            print(f"  [refine] hy3dgen postprocessor fallback ({exc}); using trimesh cleanup.", flush=True)
+            mesh = _trimesh_cleanup(mesh)
+    else:
+        print("  [refine] Running fast pure-trimesh cleanup...", flush=True)
+        mesh = _trimesh_cleanup(mesh)
 
     if max_faces > 0 and len(mesh.faces) > max_faces:
-        print(f"  [refine] Decimating mesh from {len(mesh.faces)} -> {max_faces} faces...")
+        from hy3dgen.shapegen import FaceReducer
+        print(f"  [refine] Decimating mesh from {len(mesh.faces)} -> {max_faces} faces...", flush=True)
         mesh = FaceReducer()(mesh, max_facenum=max_faces)
 
     if not isinstance(mesh, trimesh.Trimesh):
@@ -598,7 +609,9 @@ def main() -> int:
             views = prepare_views(img_path, remove_bg, crop_sheet_views, rembg_session)
             print(f"  Views passed to pipeline: {list(views.keys())}")
             generator = torch.Generator(device="cpu").manual_seed(seed)
-            mesh = pipeline(
+            faulthandler.dump_traceback_later(600, repeat=True)
+            try:
+                mesh = pipeline(
                 image=views,
                 num_inference_steps=steps,
                 guidance_scale=guidance_scale,
@@ -607,7 +620,9 @@ def main() -> int:
                 generator=generator,
                 mc_algo="mc",
                 output_type="trimesh",
-            )[0]
+                )[0]
+            finally:
+                faulthandler.cancel_dump_traceback_later()
             if mesh is None or len(mesh.faces) == 0:
                 raise RuntimeError("Pipeline returned an empty 3D mesh.")
             mesh = refine_geometry(mesh, max_faces=max_faces)
