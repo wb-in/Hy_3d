@@ -1542,6 +1542,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/192_lotus_lily_rock_hunyuan.glb"
     },
     {
+      "id": "193_jade_spirit_fox_hunyuan.glb",
+      "filename": "193_jade_spirit_fox_hunyuan.glb",
+      "name": "193_jade_spirit_fox",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 6975092,
+      "updatedAt": null,
+      "modelUrl": "download/193_jade_spirit_fox_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/193_jade_spirit_fox_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/193_jade_spirit_fox_hunyuan.glb",
+      "thumbUrl": "input/193_jade_spirit_fox.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/193_jade_spirit_fox.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/193_jade_spirit_fox_hunyuan.glb"
+    },
+    {
       "id": "194_meadow_sika_deer_hunyuan.glb",
       "filename": "194_meadow_sika_deer_hunyuan.glb",
       "name": "194_meadow_sika_deer",
@@ -2716,6 +2730,20 @@
       "thumbUrl": "input/98_sand_worm_beast.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/98_sand_worm_beast.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/98_sand_worm_beast_hunyuan.glb"
+    },
+    {
+      "id": "99_cyclops_brute_hunyuan.glb",
+      "filename": "99_cyclops_brute_hunyuan.glb",
+      "name": "99_cyclops_brute",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7941404,
+      "updatedAt": null,
+      "modelUrl": "download/99_cyclops_brute_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/99_cyclops_brute_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/99_cyclops_brute_hunyuan.glb",
+      "thumbUrl": "input/99_cyclops_brute.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/99_cyclops_brute.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/99_cyclops_brute_hunyuan.glb"
     },
     {
       "id": "dragon_single_demo_hunyuan.glb",
