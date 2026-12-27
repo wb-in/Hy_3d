@@ -662,8 +662,17 @@ def main() -> int:
     has_bf16 = cpu_has_native_bf16()
     print(f"[init] CPU native BF16 support: {has_bf16}", flush=True)
     if dtype == torch.bfloat16 and not has_bf16:
-        print("[init] No native BF16 on this CPU -> promoting DINOv2 conditioner to float32 to avoid slow BF16 Linear fallback.", flush=True)
+        print("[init] No native BF16 on this CPU -> promoting DINOv2 conditioner to float32 with output cast hook to avoid dtype mismatch.", flush=True)
         pipeline.conditioner.to(device="cpu", dtype=torch.float32)
+
+        def _cast_cond_out(_module, _inputs, out):
+            if isinstance(out, dict):
+                return {k: (v.to(dtype) if torch.is_tensor(v) and v.is_floating_point() else v) for k, v in out.items()}
+            if torch.is_tensor(out) and out.is_floating_point():
+                return out.to(dtype)
+            return out
+
+        pipeline.conditioner.register_forward_hook(_cast_cond_out)
     gc.collect()
     print(f"[init] Pipeline ready in {time.time() - t_load:.1f}s (peak RSS: {rss_gb():.2f} GB)", flush=True)
 
