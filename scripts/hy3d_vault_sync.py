@@ -1,10 +1,14 @@
-"""Hy_3d (Hunyuan3D-2mv-Turbo) -> Open_Asset/hy3d_assets/ sync, preview renderer & safe 24h cleanup.
+"""Hy_3d (Hunyuan3D-2mv-Turbo) -> Open_Asset/hy3d_assets/ parallel sync, preview renderer & safe 24h cleanup.
 
 Each archived asset folder inside wb-in/Open_Asset/hy3d_assets/<name>/ contains:
   - source.<ext>         Original input PNG/JPG/WEBP from Hy_3d/input/
   - preview.jpg          Auto-rendered 4-angle contact sheet (Front / Hero 3/4 / Right / Back)
   - <name>_hunyuan.glb   Hunyuan3D-2mv-Turbo 3D geometry model
   - metadata.json        Engine, polygon counts, file sizes, timestamp, and credit
+
+Supports multi-core rendering (--workers N, default all CPU cores) and optional multi-VM
+sharding (--shard-index I --shard-count M --previews-out-dir DIR) plus instant cache reuse
+(--previews-cache-dir DIR) in the single-writer push job.
 
 Also rebuilds Open_Asset/hy3d_assets/CATALOG.json and Open_Asset/hy3d_assets/README.md.
 Leaves Open_Asset/assets/ (legacy SF3D) completely untouched.
@@ -13,8 +17,10 @@ Leaves Open_Asset/assets/ (legacy SF3D) completely untouched.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import datetime as dt
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -44,6 +50,45 @@ def git_commit_epoch(repo_dir: Path, rel_path: str) -> float | None:
         return float(out) if out else None
     except Exception:
         return None
+
+
+def _resolve_workers(workers: int) -> int:
+    if workers and workers > 0:
+        return workers
+    return max(1, os.cpu_count() or 1)
+
+
+def _render_preview_worker(task: tuple[str, str, str, str, str, int]) -> tuple[str, str, int, dict | None, str | None]:
+    """Top-level picklable worker that renders one preview.jpg on its own CPU core."""
+    base, glb_path_s, out_preview_s, vault_scripts_s, glb_name, glb_size = task
+    if vault_scripts_s and vault_scripts_s not in sys.path:
+        sys.path.insert(0, vault_scripts_s)
+    try:
+        from render_preview import render_contact_sheet
+
+        out_preview = Path(out_preview_s)
+        out_preview.parent.mkdir(parents=True, exist_ok=True)
+        stats = render_contact_sheet(Path(glb_path_s), out_preview, title=base)
+        return (base, glb_name, glb_size, stats, None)
+    except Exception as exc:
+        return (base, glb_name, glb_size, None, str(exc))
+
+
+def _load_cached_preview(cache_dir: Path | None, base: str, glb_name: str, glb_size: int) -> tuple[Path, dict | None] | None:
+    if cache_dir is None:
+        return None
+    c_folder = cache_dir / base
+    c_jpg = c_folder / "preview.jpg"
+    c_meta = c_folder / "preview_stats.json"
+    if not c_jpg.exists() or not c_meta.exists():
+        return None
+    try:
+        data = json.loads(c_meta.read_text(encoding="utf-8"))
+        if data.get("glb") == glb_name and int(data.get("sizeBytes", -1)) == glb_size:
+            return (c_jpg, data.get("previewStats"))
+    except Exception:
+        return None
+    return None
 
 
 def rebuild_catalog_and_readme(vault_dir: Path) -> int:
@@ -99,15 +144,122 @@ def rebuild_catalog_and_readme(vault_dir: Path) -> int:
     return len(catalog)
 
 
+def _run_parallel_renders(
+    tasks: list[tuple[str, str, str, str, str, int]],
+    workers: int,
+) -> dict[str, tuple[str, int, dict | None, str | None]]:
+    results: dict[str, tuple[str, int, dict | None, str | None]] = {}
+    if not tasks:
+        return results
+    n_workers = min(_resolve_workers(workers), len(tasks))
+    t0 = time.monotonic()
+    print(f"Rendering {len(tasks)} preview(s) in parallel across {n_workers} CPU worker(s)...", flush=True)
+    if n_workers == 1:
+        for t in tasks:
+            base, glb_name, glb_size, stats, err = _render_preview_worker(t)
+            results[base] = (glb_name, glb_size, stats, err)
+            if err:
+                print(f"  [preview] WARNING: Failed for {base}: {err}", flush=True)
+            else:
+                print(
+                    f"  [preview] Saved {base}/preview.jpg ({stats['vertices']:,} verts / {stats['triangles']:,} tris)",
+                    flush=True,
+                )
+    else:
+        with concurrent.futures.ProcessPoolExecutor(max_workers=n_workers) as pool:
+            futs = [pool.submit(_render_preview_worker, t) for t in tasks]
+            for done_i, fut in enumerate(concurrent.futures.as_completed(futs), 1):
+                base, glb_name, glb_size, stats, err = fut.result()
+                results[base] = (glb_name, glb_size, stats, err)
+                if err:
+                    print(f"  [{done_i}/{len(tasks)}] WARNING: Failed for {base}: {err}", flush=True)
+                else:
+                    print(
+                        f"  [{done_i}/{len(tasks)}] Saved {base}/preview.jpg "
+                        f"({stats['vertices']:,} verts / {stats['triangles']:,} tris)",
+                        flush=True,
+                    )
+    print(f"Finished {len(tasks)} preview(s) in {time.monotonic() - t0:.1f}s.", flush=True)
+    return results
+
+
+def render_previews_shard(
+    factory_dir: Path,
+    vault_dir: Path,
+    previews_out_dir: Path,
+    shard_index: int = 0,
+    shard_count: int = 1,
+    workers: int = 0,
+) -> int:
+    """Render only missing/changed preview.jpg files for one shard into previews_out_dir."""
+    scripts_dir = vault_dir / "scripts"
+    scripts_s = str(scripts_dir) if scripts_dir.is_dir() else ""
+    dl_dir = factory_dir / "download"
+    hy_dir = vault_dir / VAULT_SUBDIR
+    previews_out_dir.mkdir(parents=True, exist_ok=True)
+
+    glbs_by_base: dict[str, list[Path]] = {}
+    if dl_dir.exists():
+        for p in sorted(dl_dir.glob("*.glb")):
+            base = asset_base_name(p.stem).lower()
+            glbs_by_base.setdefault(base, []).append(p)
+
+    all_bases = sorted(glbs_by_base.keys())
+    shard_bases = [b for i, b in enumerate(all_bases) if (i % shard_count) == shard_index]
+    tasks: list[tuple[str, str, str, str, str, int]] = []
+
+    for base in shard_bases:
+        glbs = glbs_by_base[base]
+        primary_glb = None
+        for g in glbs:
+            if primary_glb is None or "hunyuan" in g.stem.lower():
+                primary_glb = g
+        if primary_glb is None:
+            continue
+        meta_file = hy_dir / base / "metadata.json"
+        meta_ok = False
+        if meta_file.exists():
+            try:
+                meta = json.loads(meta_file.read_text(encoding="utf-8"))
+                m_entry = (meta.get("models") or {}).get(primary_glb.name) or {}
+                if meta.get("previewFile") and int(m_entry.get("sizeBytes", -1)) == primary_glb.stat().st_size:
+                    meta_ok = True
+            except Exception:
+                meta_ok = False
+        if meta_ok:
+            continue
+        out_jpg = previews_out_dir / base / "preview.jpg"
+        tasks.append((base, str(primary_glb), str(out_jpg), scripts_s, primary_glb.name, primary_glb.stat().st_size))
+
+    print(
+        f"Shard {shard_index}/{shard_count}: {len(shard_bases)} asset(s) assigned, {len(tasks)} need preview render.",
+        flush=True,
+    )
+    results = _run_parallel_renders(tasks, workers=workers)
+    saved = 0
+    for base, (glb_name, glb_size, stats, err) in results.items():
+        if err is not None or stats is None:
+            continue
+        meta_out = previews_out_dir / base / "preview_stats.json"
+        meta_out.parent.mkdir(parents=True, exist_ok=True)
+        meta_out.write_text(
+            json.dumps({"glb": glb_name, "sizeBytes": glb_size, "previewStats": stats}, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        saved += 1
+    print(f"Shard {shard_index}/{shard_count}: wrote {saved} preview(s) to {previews_out_dir}.", flush=True)
+    return saved
+
+
 def backup_hy3d_from_factory(
     factory_dir: Path,
     vault_dir: Path,
     render_missing: bool = True,
+    workers: int = 0,
+    previews_cache_dir: Path | None = None,
 ) -> dict[str, dict]:
     scripts_dir = vault_dir / "scripts"
-    if scripts_dir.is_dir() and str(scripts_dir) not in sys.path:
-        sys.path.insert(0, str(scripts_dir))
-    from render_preview import render_contact_sheet
+    scripts_s = str(scripts_dir) if scripts_dir.is_dir() else ""
 
     inp_dir = factory_dir / "input"
     dl_dir = factory_dir / "download"
@@ -127,7 +279,10 @@ def backup_hy3d_from_factory(
             glbs_by_base.setdefault(base, []).append(p)
 
     all_bases = sorted(glbs_by_base.keys())
-    archived: dict[str, dict] = {}
+    pending_records: dict[str, dict] = {}
+    render_tasks: list[tuple[str, str, str, str, str, int]] = []
+    cache_hits = 0
+
     for base in all_bases:
         glbs = glbs_by_base[base]
         src = sources.get(base)
@@ -166,21 +321,53 @@ def backup_hy3d_from_factory(
         preview_file = folder / "preview.jpg"
         preview_stats = meta.get("previewStats")
         if render_missing and primary_glb is not None and (needs_preview or not preview_file.exists()):
-            print(f"  [preview] Rendering 4-angle preview for {base}/{primary_glb.name}...", flush=True)
-            try:
-                preview_stats = render_contact_sheet(primary_glb, preview_file, title=base)
-                if primary_glb.name in models_meta:
+            cached = _load_cached_preview(previews_cache_dir, base, primary_glb.name, primary_glb.stat().st_size)
+            if cached is not None:
+                c_jpg, c_stats = cached
+                shutil.copy2(c_jpg, preview_file)
+                preview_stats = c_stats
+                if c_stats and primary_glb.name in models_meta:
                     models_meta[primary_glb.name].update({
-                        "vertices": preview_stats["vertices"],
-                        "triangles": preview_stats["triangles"],
+                        "vertices": c_stats.get("vertices"),
+                        "triangles": c_stats.get("triangles"),
                     })
-                print(
-                    f"  [preview] Saved {base}/preview.jpg "
-                    f"({preview_stats['vertices']:,} verts / {preview_stats['triangles']:,} tris)",
-                    flush=True,
+                cache_hits += 1
+            else:
+                render_tasks.append(
+                    (base, str(primary_glb), str(preview_file), scripts_s, primary_glb.name, primary_glb.stat().st_size)
                 )
-            except Exception as exc:
-                print(f"  [preview] WARNING: Failed to render preview for {base}: {exc}", flush=True)
+
+        pending_records[base] = {
+            "folder": folder,
+            "meta_file": meta_file,
+            "models_meta": models_meta,
+            "saved_src": saved_src,
+            "primary_glb": primary_glb,
+            "preview_file": preview_file,
+            "preview_stats": preview_stats,
+        }
+
+    if cache_hits:
+        print(f"Reused {cache_hits} pre-rendered preview(s) from parallel shard artifacts.", flush=True)
+
+    render_results = _run_parallel_renders(render_tasks, workers=workers)
+
+    archived: dict[str, dict] = {}
+    for base, rec in pending_records.items():
+        primary_glb = rec["primary_glb"]
+        models_meta = rec["models_meta"]
+        preview_stats = rec["preview_stats"]
+        preview_file = rec["preview_file"]
+
+        if base in render_results:
+            glb_name, _, stats, err = render_results[base]
+            if err is None and stats is not None:
+                preview_stats = stats
+                if glb_name in models_meta:
+                    models_meta[glb_name].update({
+                        "vertices": stats["vertices"],
+                        "triangles": stats["triangles"],
+                    })
 
         meta = {
             "id": base,
@@ -191,14 +378,14 @@ def backup_hy3d_from_factory(
             "vaultFolder": f"{VAULT_SUBDIR}/{base}",
             "engine": "Hunyuan3D-2mv-Turbo",
             "textured": False,
-            "sourceFile": saved_src,
+            "sourceFile": rec["saved_src"],
             "previewFile": "preview.jpg" if preview_file.exists() else None,
             "primaryModel": primary_glb.name if primary_glb is not None else None,
             "previewStats": preview_stats,
             "models": models_meta,
             "lastSyncedUtc": dt.datetime.now(dt.timezone.utc).isoformat(),
         }
-        meta_file.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+        rec["meta_file"].write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
         archived[base] = meta
 
     total = rebuild_catalog_and_readme(vault_dir)
@@ -313,8 +500,33 @@ def main() -> int:
     ap.add_argument("--cleanup", action="store_true")
     ap.add_argument("--min-age-hours", type=float, default=24.0)
     ap.add_argument("--no-render", action="store_true")
+    ap.add_argument("--workers", type=int, default=0, help="CPU worker processes (0 = all cores)")
+    ap.add_argument("--shard-index", type=int, default=0)
+    ap.add_argument("--shard-count", type=int, default=1)
+    ap.add_argument("--previews-out-dir", type=Path, default=None)
+    ap.add_argument("--previews-cache-dir", type=Path, default=None)
     args = ap.parse_args()
-    backup_hy3d_from_factory(args.factory_dir, args.vault_dir, render_missing=not args.no_render)
+
+    if args.previews_out_dir is not None:
+        if args.shard_count < 1 or not (0 <= args.shard_index < args.shard_count):
+            raise SystemExit(f"Invalid shard arguments: {args.shard_index}/{args.shard_count}")
+        render_previews_shard(
+            args.factory_dir,
+            args.vault_dir,
+            args.previews_out_dir,
+            shard_index=args.shard_index,
+            shard_count=args.shard_count,
+            workers=args.workers,
+        )
+        return 0
+
+    backup_hy3d_from_factory(
+        args.factory_dir,
+        args.vault_dir,
+        render_missing=not args.no_render,
+        workers=args.workers,
+        previews_cache_dir=args.previews_cache_dir,
+    )
     if args.cleanup:
         removed = cleanup_factory_older_than(args.factory_dir, args.vault_dir, args.min_age_hours)
         if removed:

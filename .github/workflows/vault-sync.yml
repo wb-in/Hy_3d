@@ -35,10 +35,14 @@ permissions:
   actions: read
 
 jobs:
-  sync-and-cleanup:
+  guard-and-wait:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 120
+    outputs:
+      ready: ${{ steps.guard.outputs.ready }}
+      wait_ok: ${{ steps.wait_idle.outputs.wait_ok }}
+      allow_cleanup: ${{ steps.mode.outputs.allow_cleanup }}
 
     steps:
       - name: Check VAULT_TOKEN secret
@@ -51,6 +55,18 @@ jobs:
             echo "VAULT_TOKEN is not configured in wb-in/Hy_3d Secrets yet. Skipping vault sync safely."
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Compute cleanup mode
+        id: mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_CLEANUP: ${{ inputs.run_cleanup }}
+        run: |
+          if [ "$EVENT_NAME" = "schedule" ] || { [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$RUN_CLEANUP" = "true" ]; }; then
+            echo "allow_cleanup=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "allow_cleanup=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Wait for any running workflows to finish
@@ -75,7 +91,6 @@ jobs:
           repo = os.environ["GITHUB_REPOSITORY"]
           token = os.environ["GITHUB_TOKEN"]
           run_id = str(os.environ["GITHUB_RUN_ID"])
-          mode = os.environ.get("CHECK_MODE", "wait")
           max_wait = int(os.environ.get("MAX_WAIT_SECONDS", "5400"))
           poll_sec = int(os.environ.get("POLL_SECONDS", "30"))
           settle_sec = int(os.environ.get("SETTLE_SECONDS", "20"))
@@ -111,23 +126,6 @@ jobs:
                       found[rid] = f"{r.get('name', 'workflow')} (#{rid}: {r.get('status')})"
               return found
 
-          if mode == "check":
-              try:
-                  active = list_active_runs()
-              except Exception as exc:
-                  print(f"WARNING: Could not verify active workflows before cleanup ({exc}); skipping cleanup safely.", flush=True)
-                  write_output("safe_to_clean", "false")
-                  sys.exit(0)
-              if active:
-                  print("A workflow started during archiving; skipping cleanup until next run:", flush=True)
-                  for desc in active.values():
-                      print(f"  - {desc}", flush=True)
-                  write_output("safe_to_clean", "false")
-              else:
-                  print("No other workflows active. Safe to proceed with cleanup.", flush=True)
-                  write_output("safe_to_clean", "true")
-              sys.exit(0)
-
           start = time.monotonic()
           waited = False
           api_errors = 0
@@ -159,7 +157,7 @@ jobs:
                       if recheck:
                           active = recheck
                       else:
-                          print("Confirmed idle. Proceeding to checkout, archive & cleanup.", flush=True)
+                          print("Confirmed idle. Proceeding to parallel preview render & push.", flush=True)
                           write_output("wait_ok", "true")
                           sys.exit(0)
                   else:
@@ -182,46 +180,116 @@ jobs:
               time.sleep(poll_sec)
           PY
 
+  render-previews:
+    name: Render Previews Shard #${{ matrix.shard }}
+    needs: guard-and-wait
+    if: needs.guard-and-wait.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+
+    steps:
+      - name: Sparse checkout Hy_3d scripts & download GLBs
+        uses: actions/checkout@v4
+        with:
+          path: factory
+          sparse-checkout: |
+            scripts
+            download
+
+      - name: Sparse checkout Open_Asset preview renderer & metadata
+        uses: actions/checkout@v4
+        with:
+          repository: wb-in/Open_Asset
+          token: ${{ secrets.VAULT_TOKEN }}
+          path: _vault
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/render_preview.py
+            /hy3d_assets/*/metadata.json
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install preview render dependencies
+        run: pip install --quiet numpy pillow
+
+      - name: Render shard previews across all CPU cores
+        run: |
+          python factory/scripts/hy3d_vault_sync.py \
+            --factory-dir factory \
+            --vault-dir _vault \
+            --shard-index "${{ matrix.shard }}" \
+            --shard-count 6 \
+            --workers 0 \
+            --previews-out-dir preview_out
+
+      - name: Upload shard preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hy3d-previews-shard-${{ matrix.shard }}
+          path: preview_out
+          if-no-files-found: ignore
+          retention-days: 1
+
+  sync-and-cleanup:
+    name: Push Vault & 24h Cleanup
+    needs: [guard-and-wait, render-previews]
+    if: always() && needs.guard-and-wait.result == 'success' && needs.guard-and-wait.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
       - name: Checkout Hy_3d (full history for exact 24h age check)
-        if: steps.guard.outputs.ready == 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           path: factory
 
       - name: Checkout private Open_Asset vault
-        if: steps.guard.outputs.ready == 'true'
         uses: actions/checkout@v4
         with:
           repository: wb-in/Open_Asset
           token: ${{ secrets.VAULT_TOKEN }}
           path: _vault
 
+      - name: Download parallel shard previews
+        uses: actions/download-artifact@v4
+        with:
+          pattern: hy3d-previews-shard-*
+          merge-multiple: true
+          path: preview_cache
+        continue-on-error: true
+
       - name: Set up Python 3.11
-        if: steps.guard.outputs.ready == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Install preview render dependencies
-        if: steps.guard.outputs.ready == 'true'
         run: pip install --quiet numpy pillow
 
       - name: Archive Hy_3d source PNG, preview.jpg & GLB into Open_Asset/hy3d_assets/
-        if: steps.guard.outputs.ready == 'true'
         env:
           INPUT_AGE: ${{ inputs.min_age_hours }}
         run: |
           AGE_HOURS="24"
           if [ -n "$INPUT_AGE" ]; then AGE_HOURS="$INPUT_AGE"; fi
-          echo "Archiving Hy_3d assets into Open_Asset/hy3d_assets/ (min_age_hours=$AGE_HOURS)"
+          echo "Archiving Hy_3d assets into Open_Asset/hy3d_assets/ (min_age_hours=$AGE_HOURS, using cached parallel previews)"
           python factory/scripts/hy3d_vault_sync.py \
             --factory-dir factory \
             --vault-dir _vault \
-            --min-age-hours "$AGE_HOURS"
+            --min-age-hours "$AGE_HOURS" \
+            --previews-cache-dir preview_cache \
+            --workers 0
 
       - name: Push backed-up assets, previews & metadata to Open_Asset (25s cooldown)
-        if: steps.guard.outputs.ready == 'true'
         working-directory: _vault
         run: |
           git config user.name "Tamal Mitra Bot"
@@ -251,27 +319,21 @@ jobs:
 
       - name: Re-check no workflow started before 24h cleanup
         id: cleanup_guard
-        if: steps.guard.outputs.ready == 'true' && steps.wait_idle.outputs.wait_ok == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_cleanup == true))
+        if: needs.guard-and-wait.outputs.wait_ok == 'true' && needs.guard-and-wait.outputs.allow_cleanup == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_RUN_ID: ${{ github.run_id }}
-          CHECK_MODE: check
         run: |
           python3 - <<'PY'
           import json
           import os
           import sys
-          import time
           import urllib.request
 
           repo = os.environ["GITHUB_REPOSITORY"]
           token = os.environ["GITHUB_TOKEN"]
           run_id = str(os.environ["GITHUB_RUN_ID"])
-          mode = os.environ.get("CHECK_MODE", "wait")
-          max_wait = int(os.environ.get("MAX_WAIT_SECONDS", "5400"))
-          poll_sec = int(os.environ.get("POLL_SECONDS", "30"))
-          settle_sec = int(os.environ.get("SETTLE_SECONDS", "20"))
           active_statuses = ("queued", "in_progress", "waiting", "requested", "pending")
           output_path = os.environ.get("GITHUB_OUTPUT")
 
@@ -280,7 +342,7 @@ jobs:
                   with open(output_path, "a", encoding="utf-8") as fh:
                       fh.write(f"{key}={value}\n")
 
-          def list_active_runs():
+          try:
               found = {}
               headers = {
                   "Authorization": f"Bearer {token}",
@@ -302,77 +364,17 @@ jobs:
                       if path.endswith("/vault-sync.yml") or "vault sync" in name:
                           continue
                       found[rid] = f"{r.get('name', 'workflow')} (#{rid}: {r.get('status')})"
-              return found
-
-          if mode == "check":
-              try:
-                  active = list_active_runs()
-              except Exception as exc:
-                  print(f"WARNING: Could not verify active workflows before cleanup ({exc}); skipping cleanup safely.", flush=True)
-                  write_output("safe_to_clean", "false")
-                  sys.exit(0)
-              if active:
+              if found:
                   print("A workflow started during archiving; skipping cleanup until next run:", flush=True)
-                  for desc in active.values():
+                  for desc in found.values():
                       print(f"  - {desc}", flush=True)
                   write_output("safe_to_clean", "false")
               else:
                   print("No other workflows active. Safe to proceed with cleanup.", flush=True)
                   write_output("safe_to_clean", "true")
-              sys.exit(0)
-
-          start = time.monotonic()
-          waited = False
-          api_errors = 0
-
-          while True:
-              try:
-                  active = list_active_runs()
-                  api_errors = 0
-              except Exception as exc:
-                  api_errors += 1
-                  print(f"WARNING: Failed to query active runs (attempt {api_errors}): {exc}", flush=True)
-                  if api_errors >= 5 or (time.monotonic() - start) >= max_wait:
-                      print("Cannot confirm workflows are idle; disabling cleanup for safety.", flush=True)
-                      write_output("wait_ok", "false")
-                      sys.exit(0)
-                  time.sleep(poll_sec)
-                  continue
-
-              if not active:
-                  if waited:
-                      print(f"All active workflows finished. Rechecking in {settle_sec}s in case auto-resume triggers...", flush=True)
-                      time.sleep(settle_sec)
-                      try:
-                          recheck = list_active_runs()
-                      except Exception as exc:
-                          print(f"WARNING: Recheck failed ({exc}); disabling cleanup for safety.", flush=True)
-                          write_output("wait_ok", "false")
-                          sys.exit(0)
-                      if recheck:
-                          active = recheck
-                      else:
-                          print("Confirmed idle. Proceeding to checkout, archive & cleanup.", flush=True)
-                          write_output("wait_ok", "true")
-                          sys.exit(0)
-                  else:
-                      print("No other workflows running. Proceeding immediately.", flush=True)
-                      write_output("wait_ok", "true")
-                      sys.exit(0)
-
-              elapsed = int(time.monotonic() - start)
-              if elapsed >= max_wait:
-                  print(f"Timed out after {elapsed}s with workflows still active; disabling cleanup for safety.", flush=True)
-                  for desc in active.values():
-                      print(f"  - {desc}", flush=True)
-                  write_output("wait_ok", "false")
-                  sys.exit(0)
-
-              waited = True
-              print(f"[{elapsed}s/{max_wait}s] Waiting for {len(active)} active workflow(s) to finish:", flush=True)
-              for desc in active.values():
-                  print(f"  - {desc}", flush=True)
-              time.sleep(poll_sec)
+          except Exception as exc:
+              print(f"WARNING: Could not verify active workflows before cleanup ({exc}); skipping cleanup safely.", flush=True)
+              write_output("safe_to_clean", "false")
           PY
 
       - name: Run safe 24h cleanup on verified Hy_3d input/ and download/
