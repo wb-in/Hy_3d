@@ -868,7 +868,16 @@ jobs:
 
           print(f"[auto-chain] madeProgress={made_progress}, slowSkippedSlots={slow_skipped_slots}, remaining={len(remaining)}, wave={attempt + 1}/{max_waves}, zeroProgressRerolls={rerolls}/6")
           if not remaining:
-              print("[auto-chain] ALL input/ models are complete & saved in download/! Done!")
+              print("[auto-chain] ALL input/ models are complete & saved in download/! Triggering Vault Sync...")
+              subprocess.run(
+                  [
+                      "gh", "workflow", "run", "vault-sync.yml",
+                      "--ref", "main",
+                      "-f", "run_cleanup=false",
+                      "-f", "min_age_hours=24",
+                  ],
+                  check=True,
+              )
               raise SystemExit(0)
 
           if made_progress:
