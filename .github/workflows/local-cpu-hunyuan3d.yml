@@ -150,7 +150,7 @@ jobs:
         if: inputs.cache_only != true
         env:
           FORCE_REBUILD: ${{ inputs.force_rebuild }}
-          MAX_QUEUE: "120"
+          MAX_QUEUE: "250"
           MAX_PER_WAVE: "24"
         run: python3 guard.py
 
