@@ -14,6 +14,20 @@
       "thumbUrl": "input/scout_mech_mv_sheet.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/scout_mech_mv_sheet.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/scout_mech_mv_sheet_hunyuan.glb"
+    },
+    {
+      "id": "treasure_chest_mv_sheet_hunyuan.glb",
+      "filename": "treasure_chest_mv_sheet_hunyuan.glb",
+      "name": "treasure_chest_mv_sheet",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 10200104,
+      "updatedAt": null,
+      "modelUrl": "download/treasure_chest_mv_sheet_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/treasure_chest_mv_sheet_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/treasure_chest_mv_sheet_hunyuan.glb",
+      "thumbUrl": "input/treasure_chest_mv_sheet.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/treasure_chest_mv_sheet.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/treasure_chest_mv_sheet_hunyuan.glb"
     }
   ]
 }
