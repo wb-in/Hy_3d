@@ -2,6 +2,20 @@
   "repoUrl": "https://github.com/wb-in/Hy_3d",
   "models": [
     {
+      "id": "dragon_single_demo_hunyuan.glb",
+      "filename": "dragon_single_demo_hunyuan.glb",
+      "name": "dragon_single_demo",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 4735756,
+      "updatedAt": null,
+      "modelUrl": "download/dragon_single_demo_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/dragon_single_demo_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/dragon_single_demo_hunyuan.glb",
+      "thumbUrl": "input/dragon_single_demo.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/dragon_single_demo.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/dragon_single_demo_hunyuan.glb"
+    },
+    {
       "id": "scout_mech_mv_sheet_hunyuan.glb",
       "filename": "scout_mech_mv_sheet_hunyuan.glb",
       "name": "scout_mech_mv_sheet",
