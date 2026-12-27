@@ -83,7 +83,7 @@ concurrency:
 jobs:
   hunyuan3d-2mv-turbo-cpu:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 30
     env:
       HY3DGEN_MODELS: ${{ github.workspace }}/.cache/hy3dgen
       HF_HOME: ${{ github.workspace }}/.cache/hf_home
@@ -127,11 +127,6 @@ jobs:
           echo "=== Disk & Memory AFTER ==="
           df -h "$GITHUB_WORKSPACE" / || true
           free -h || true
-
-      - name: Install PyMeshLab OpenGL runtime libraries
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends libopengl0 libgl1 libglu1-mesa libglib2.0-0 libgomp1
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -212,8 +207,11 @@ jobs:
           if [ "$RAW_CROP_SHEET" = "false" ]; then export CROP_SHEET_VIEWS="false"; else export CROP_SHEET_VIEWS="true"; fi
           if [ "$RAW_FORCE" = "true" ]; then export FORCE_REBUILD="true"; else export FORCE_REBUILD="false"; fi
           if [ "$RAW_CACHE_ONLY" = "true" ]; then export CACHE_ONLY="true"; else export CACHE_ONLY="false"; fi
+          export PYTHONUNBUFFERED=1
+          export OMP_WAIT_POLICY=PASSIVE
+          export KMP_DUPLICATE_LIB_OK=TRUE
           source .hunyuan3d_venv/bin/activate
-          python run_hunyuan3d_cpu.py
+          python -u run_hunyuan3d_cpu.py
           du -sh .hunyuan3d_src .hunyuan3d_venv .cache/hy3dgen .cache/u2net 2>/dev/null || true
 
       - name: Upload cache manifest artifact
