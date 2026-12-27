@@ -4,7 +4,7 @@ Upload an image (or 4×2 turnaround sheet) to **`input/`** and run **`Local CPU 
 
 > **SF3D** and its data/workflow/dependencies have been permanently removed and replaced by **`tencent/Hunyuan3D-2mv` (`hunyuan3d-dit-v2-mv-turbo`)** with full local Actions caching.
 
-When generation finishes, **`Vault Sync & 24h Cleanup`** runs automatically (when `VAULT_TOKEN` is configured) and archives finished assets into `wb-in/Open_Asset/assets/<name>/`.
+When generation finishes, **`Vault Sync & 24h Cleanup`** runs automatically (when `VAULT_TOKEN` is configured) and archives finished assets into `wb-in/Open_Asset/hy3d_assets/<name>/`.
 
 ---
 
