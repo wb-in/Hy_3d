@@ -225,7 +225,21 @@ jobs:
           if ! git diff --cached --quiet; then
             sleep 25
             git commit -m "Auto-archive Hy_3d source PNG, preview.jpg & GLB into hy3d_assets/"
-            git push origin main
+            PUSHED=false
+            for attempt in 1 2 3 4 5; do
+              if git push origin main; then
+                PUSHED=true
+                break
+              fi
+              echo "Push rejected on attempt $attempt/5; rebasing onto latest Open_Asset main..."
+              git fetch origin main
+              git rebase origin/main || { git rebase --abort; exit 1; }
+              sleep 10
+            done
+            if [ "$PUSHED" != "true" ]; then
+              echo "ERROR: Failed to push hy3d_assets/ to Open_Asset after 5 attempts."
+              exit 1
+            fi
           else
             echo "Open_Asset already up to date."
           fi
