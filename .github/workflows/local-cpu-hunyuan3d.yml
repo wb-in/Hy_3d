@@ -597,53 +597,54 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "Add parallel CPU Hunyuan3D-2mv-Turbo 3D assets to download/"
           fi
+          cat <<'PYEOF' > /tmp/sync_models_json.py
+          import json
+          from pathlib import Path
+
+          repo = "wb-in/Hy_3d"
+          dl = Path("download")
+          inp = Path("input")
+          exts = {".png", ".jpg", ".jpeg", ".webp"}
+          thumbs = {
+              p.stem.lower(): p.name
+              for p in inp.iterdir()
+              if p.is_file() and p.suffix.lower() in exts
+          } if inp.exists() else {}
+
+          models = []
+          for p in sorted(dl.glob("*.glb")):
+              stem = p.stem
+              lower = stem.lower()
+              engine = "Hunyuan3D" if "hunyuan" in lower else ("TripoSG" if "triposg" in lower else "TripoSR")
+              base = stem
+              for suf in ("_hunyuan", "_triposg"):
+                  if base.lower().endswith(suf):
+                      base = base[: -len(suf)]
+              thumb = thumbs.get(base.lower())
+              models.append({
+                  "id": p.name,
+                  "filename": p.name,
+                  "name": base,
+                  "engine": engine,
+                  "sizeBytes": p.stat().st_size,
+                  "updatedAt": None,
+                  "modelUrl": f"download/{p.name}",
+                  "fallbackUrl": f"https://raw.githubusercontent.com/{repo}/main/download/{p.name}",
+                  "downloadUrl": f"https://raw.githubusercontent.com/{repo}/main/download/{p.name}",
+                  "thumbUrl": f"input/{thumb}" if thumb else None,
+                  "thumbFallbackUrl": f"https://raw.githubusercontent.com/{repo}/main/input/{thumb}" if thumb else None,
+                  "githubUrl": f"https://github.com/{repo}/blob/main/download/{p.name}",
+              })
+
+          (dl / "models.json").write_text(
+              json.dumps({"repoUrl": f"https://github.com/{repo}", "models": models}, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(f"Synced download/models.json with {len(models)} models.")
+          PYEOF
           for i in 1 2 3; do
             git pull --rebase --autostash origin main || { sleep 5; continue; }
-            python3 - <<'PYEOF'
-            import json
-            from pathlib import Path
-
-            repo = "wb-in/Hy_3d"
-            dl = Path("download")
-            inp = Path("input")
-            exts = {".png", ".jpg", ".jpeg", ".webp"}
-            thumbs = {
-                p.stem.lower(): p.name
-                for p in inp.iterdir()
-                if p.is_file() and p.suffix.lower() in exts
-            } if inp.exists() else {}
-
-            models = []
-            for p in sorted(dl.glob("*.glb")):
-                stem = p.stem
-                lower = stem.lower()
-                engine = "Hunyuan3D" if "hunyuan" in lower else ("TripoSG" if "triposg" in lower else "TripoSR")
-                base = stem
-                for suf in ("_hunyuan", "_triposg"):
-                    if base.lower().endswith(suf):
-                        base = base[: -len(suf)]
-                thumb = thumbs.get(base.lower())
-                models.append({
-                    "id": p.name,
-                    "filename": p.name,
-                    "name": base,
-                    "engine": engine,
-                    "sizeBytes": p.stat().st_size,
-                    "updatedAt": None,
-                    "modelUrl": f"download/{p.name}",
-                    "fallbackUrl": f"https://raw.githubusercontent.com/{repo}/main/download/{p.name}",
-                    "downloadUrl": f"https://raw.githubusercontent.com/{repo}/main/download/{p.name}",
-                    "thumbUrl": f"input/{thumb}" if thumb else None,
-                    "thumbFallbackUrl": f"https://raw.githubusercontent.com/{repo}/main/input/{thumb}" if thumb else None,
-                    "githubUrl": f"https://github.com/{repo}/blob/main/download/{p.name}",
-                })
-
-            (dl / "models.json").write_text(
-                json.dumps({"repoUrl": f"https://github.com/{repo}", "models": models}, indent=2) + "\n",
-                encoding="utf-8",
-            )
-            print(f"Synced download/models.json with {len(models)} models.")
-            PYEOF
+            python3 /tmp/sync_models_json.py
             git add download/models.json
             DID_MODELS_COMMIT=0
             if ! git diff --cached --quiet; then
@@ -659,6 +660,7 @@ jobs:
             if [ "$i" -eq 3 ]; then exit 1; fi
             sleep 5
           done
+          rm -f /tmp/sync_models_json.py
 
       - name: Upload consolidated backup & resume artifact
         uses: actions/upload-artifact@v4
