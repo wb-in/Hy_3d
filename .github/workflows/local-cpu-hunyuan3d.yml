@@ -83,7 +83,7 @@ concurrency:
 jobs:
   hunyuan3d-2mv-turbo-cpu:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       HY3DGEN_MODELS: ${{ github.workspace }}/.cache/hy3dgen
       HF_HOME: ${{ github.workspace }}/.cache/hf_home
@@ -208,7 +208,6 @@ jobs:
           if [ "$RAW_FORCE" = "true" ]; then export FORCE_REBUILD="true"; else export FORCE_REBUILD="false"; fi
           if [ "$RAW_CACHE_ONLY" = "true" ]; then export CACHE_ONLY="true"; else export CACHE_ONLY="false"; fi
           export PYTHONUNBUFFERED=1
-          export OMP_WAIT_POLICY=PASSIVE
           export KMP_DUPLICATE_LIB_OK=TRUE
           source .hunyuan3d_venv/bin/activate
           python -u run_hunyuan3d_cpu.py
