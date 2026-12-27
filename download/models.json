@@ -1066,6 +1066,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/160_land_mine_disc_hunyuan.glb"
     },
     {
+      "id": "161_inn_tavern_hunyuan.glb",
+      "filename": "161_inn_tavern_hunyuan.glb",
+      "name": "161_inn_tavern",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 10738844,
+      "updatedAt": null,
+      "modelUrl": "download/161_inn_tavern_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/161_inn_tavern_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/161_inn_tavern_hunyuan.glb",
+      "thumbUrl": "input/161_inn_tavern.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/161_inn_tavern.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/161_inn_tavern_hunyuan.glb"
+    },
+    {
       "id": "162_blacksmith_forge_hunyuan.glb",
       "filename": "162_blacksmith_forge_hunyuan.glb",
       "name": "162_blacksmith_forge",
@@ -1346,6 +1360,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/181_wind_temple_gate_hunyuan.glb"
     },
     {
+      "id": "182_celestial_stone_temple_hunyuan.glb",
+      "filename": "182_celestial_stone_temple_hunyuan.glb",
+      "name": "182_celestial_stone_temple",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 12633080,
+      "updatedAt": null,
+      "modelUrl": "download/182_celestial_stone_temple_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/182_celestial_stone_temple_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/182_celestial_stone_temple_hunyuan.glb",
+      "thumbUrl": "input/182_celestial_stone_temple.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/182_celestial_stone_temple.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/182_celestial_stone_temple_hunyuan.glb"
+    },
+    {
       "id": "183_mossy_fox_shrine_hunyuan.glb",
       "filename": "183_mossy_fox_shrine_hunyuan.glb",
       "name": "183_mossy_fox_shrine",
@@ -1414,6 +1442,20 @@
       "thumbUrl": "input/187_cherry_blossom_tree.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/187_cherry_blossom_tree.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/187_cherry_blossom_tree_hunyuan.glb"
+    },
+    {
+      "id": "188_weeping_willow_tree_hunyuan.glb",
+      "filename": "188_weeping_willow_tree_hunyuan.glb",
+      "name": "188_weeping_willow_tree",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 22990808,
+      "updatedAt": null,
+      "modelUrl": "download/188_weeping_willow_tree_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/188_weeping_willow_tree_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/188_weeping_willow_tree_hunyuan.glb",
+      "thumbUrl": "input/188_weeping_willow_tree.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/188_weeping_willow_tree.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/188_weeping_willow_tree_hunyuan.glb"
     },
     {
       "id": "189_giant_glow_mushroom_hunyuan.glb",
@@ -1526,6 +1568,34 @@
       "thumbUrl": "input/196_emerald_swamp_frog.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/196_emerald_swamp_frog.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/196_emerald_swamp_frog_hunyuan.glb"
+    },
+    {
+      "id": "198_mossy_forest_rabbit_hunyuan.glb",
+      "filename": "198_mossy_forest_rabbit_hunyuan.glb",
+      "name": "198_mossy_forest_rabbit",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 6465356,
+      "updatedAt": null,
+      "modelUrl": "download/198_mossy_forest_rabbit_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/198_mossy_forest_rabbit_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/198_mossy_forest_rabbit_hunyuan.glb",
+      "thumbUrl": "input/198_mossy_forest_rabbit.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/198_mossy_forest_rabbit.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/198_mossy_forest_rabbit_hunyuan.glb"
+    },
+    {
+      "id": "199_crystal_scarab_beetle_hunyuan.glb",
+      "filename": "199_crystal_scarab_beetle_hunyuan.glb",
+      "name": "199_crystal_scarab_beetle",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 6315400,
+      "updatedAt": null,
+      "modelUrl": "download/199_crystal_scarab_beetle_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/199_crystal_scarab_beetle_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/199_crystal_scarab_beetle_hunyuan.glb",
+      "thumbUrl": "input/199_crystal_scarab_beetle.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/199_crystal_scarab_beetle.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/199_crystal_scarab_beetle_hunyuan.glb"
     },
     {
       "id": "19_armored_war_rhino_hunyuan.glb",
@@ -2492,6 +2562,90 @@
       "thumbUrl": "input/87_desert_adobe_house.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/87_desert_adobe_house.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/87_desert_adobe_house_hunyuan.glb"
+    },
+    {
+      "id": "89_wooden_stone_well_hunyuan.glb",
+      "filename": "89_wooden_stone_well_hunyuan.glb",
+      "name": "89_wooden_stone_well",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 8694992,
+      "updatedAt": null,
+      "modelUrl": "download/89_wooden_stone_well_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/89_wooden_stone_well_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/89_wooden_stone_well_hunyuan.glb",
+      "thumbUrl": "input/89_wooden_stone_well.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/89_wooden_stone_well.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/89_wooden_stone_well_hunyuan.glb"
+    },
+    {
+      "id": "90_fantasy_street_lamp_hunyuan.glb",
+      "filename": "90_fantasy_street_lamp_hunyuan.glb",
+      "name": "90_fantasy_street_lamp",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 1763032,
+      "updatedAt": null,
+      "modelUrl": "download/90_fantasy_street_lamp_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/90_fantasy_street_lamp_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/90_fantasy_street_lamp_hunyuan.glb",
+      "thumbUrl": "input/90_fantasy_street_lamp.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/90_fantasy_street_lamp.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/90_fantasy_street_lamp_hunyuan.glb"
+    },
+    {
+      "id": "93_concrete_jersey_barrier_hunyuan.glb",
+      "filename": "93_concrete_jersey_barrier_hunyuan.glb",
+      "name": "93_concrete_jersey_barrier",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 6140468,
+      "updatedAt": null,
+      "modelUrl": "download/93_concrete_jersey_barrier_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/93_concrete_jersey_barrier_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/93_concrete_jersey_barrier_hunyuan.glb",
+      "thumbUrl": "input/93_concrete_jersey_barrier.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/93_concrete_jersey_barrier.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/93_concrete_jersey_barrier_hunyuan.glb"
+    },
+    {
+      "id": "94_cyber_vending_machine_hunyuan.glb",
+      "filename": "94_cyber_vending_machine_hunyuan.glb",
+      "name": "94_cyber_vending_machine",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 8476508,
+      "updatedAt": null,
+      "modelUrl": "download/94_cyber_vending_machine_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/94_cyber_vending_machine_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/94_cyber_vending_machine_hunyuan.glb",
+      "thumbUrl": "input/94_cyber_vending_machine.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/94_cyber_vending_machine.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/94_cyber_vending_machine_hunyuan.glb"
+    },
+    {
+      "id": "97_swamp_hydraling_hunyuan.glb",
+      "filename": "97_swamp_hydraling_hunyuan.glb",
+      "name": "97_swamp_hydraling",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 10124972,
+      "updatedAt": null,
+      "modelUrl": "download/97_swamp_hydraling_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/97_swamp_hydraling_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/97_swamp_hydraling_hunyuan.glb",
+      "thumbUrl": "input/97_swamp_hydraling.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/97_swamp_hydraling.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/97_swamp_hydraling_hunyuan.glb"
+    },
+    {
+      "id": "98_sand_worm_beast_hunyuan.glb",
+      "filename": "98_sand_worm_beast_hunyuan.glb",
+      "name": "98_sand_worm_beast",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7064000,
+      "updatedAt": null,
+      "modelUrl": "download/98_sand_worm_beast_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/98_sand_worm_beast_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/98_sand_worm_beast_hunyuan.glb",
+      "thumbUrl": "input/98_sand_worm_beast.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/98_sand_worm_beast.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/98_sand_worm_beast_hunyuan.glb"
     },
     {
       "id": "dragon_single_demo_hunyuan.glb",
