@@ -63,10 +63,10 @@
   const uploadDropPrompt = document.getElementById("uploadDropPrompt");
   const uploadFileMeta = document.getElementById("uploadFileMeta");
   const modelNameInput = document.getElementById("modelNameInput");
-  const sf3dOptionsRow = document.getElementById("sf3dOptionsRow");
-  const sf3dTexRes = document.getElementById("sf3dTexRes");
-  const sf3dRemesh = document.getElementById("sf3dRemesh");
-  const sf3dColorBoost = document.getElementById("sf3dColorBoost");
+  const hy3dOptionsRow = document.getElementById("hy3dOptionsRow");
+  const hy3dSteps = document.getElementById("hy3dSteps");
+  const hy3dOctree = document.getElementById("hy3dOctree");
+  const hy3dDtype = document.getElementById("hy3dDtype");
   const removeBgChk = document.getElementById("removeBgChk");
   const uploadProgressWrap = document.getElementById("uploadProgressWrap");
   const uploadProgressLabel = document.getElementById("uploadProgressLabel");
@@ -149,7 +149,6 @@
 
   function detectEngine(stem) {
     const lower = (stem || "").toLowerCase();
-    if (lower.endsWith("_sf3d") || lower.includes("-sf3d")) return "SF3D";
     if (lower.endsWith("_hunyuan") || lower.includes("hunyuan")) return "Hunyuan3D";
     if (lower.endsWith("_triposg") || lower.includes("triposg")) return "TripoSG";
     return "TripoSR";
@@ -157,7 +156,7 @@
 
   function displayNameFor(stem) {
     let clean = stem || "";
-    ["_sf3d", "_hunyuan", "_triposg"].forEach(function (suffix) {
+    ["_hunyuan", "_triposg"].forEach(function (suffix) {
       if (clean.toLowerCase().endsWith(suffix)) clean = clean.slice(0, -suffix.length);
     });
     return clean.replace(/[_-]+/g, " ").trim() || stem;
@@ -165,7 +164,6 @@
 
   function badgeClass(engine) {
     const e = (engine || "").toLowerCase();
-    if (e === "sf3d") return "badge sf3d";
     if (e === "hunyuan3d") return "badge hunyuan3d";
     if (e === "local") return "badge local";
     return "badge";
@@ -343,7 +341,7 @@
     return allModels.filter(function (m) {
       const okFilter =
         activeFilter === "all" ||
-        (activeFilter === "Other" ? m.engine !== "TripoSR" && m.engine !== "SF3D" : m.engine === activeFilter);
+        (activeFilter === "Other" ? m.engine !== "TripoSR" && m.engine !== "Hunyuan3D" : m.engine === activeFilter);
       const okQuery =
         !q ||
         m.name.toLowerCase().includes(q) ||
@@ -493,13 +491,13 @@
       const actions = document.createElement("div");
       actions.className = "card-actions";
 
-      const sf3dBtn = document.createElement("button");
-      sf3dBtn.type = "button";
-      sf3dBtn.className = "mini-btn";
-      sf3dBtn.textContent = "Run SF3D";
-      sf3dBtn.title = "Generate textured SF3D .glb from " + inp.name;
-      sf3dBtn.addEventListener("click", function () { triggerSf3d(false); });
-      actions.appendChild(sf3dBtn);
+      const runBtn = document.createElement("button");
+      runBtn.type = "button";
+      runBtn.className = "mini-btn";
+      runBtn.textContent = "Run Hunyuan3D";
+      runBtn.title = "Generate Hunyuan3D-2mv-Turbo .glb from " + inp.name;
+      runBtn.addEventListener("click", function () { triggerHunyuan(false); });
+      actions.appendChild(runBtn);
 
       card.appendChild(thumb);
       card.appendChild(body);
@@ -508,31 +506,33 @@
     });
   }
 
-  async function triggerSf3d(forceRebuild) {
+  async function triggerHunyuan(forceRebuild) {
     if (!authUser) {
       openModal(tokenModal);
-      toast("Connect your GitHub token to run SF3D.", "error");
+      toast("Connect your GitHub token to run Hunyuan3D-2mv-Turbo.", "error");
       return;
     }
     try {
-      await API.dispatchWorkflow("local-cpu-sf3d.yml", {
-        texture_resolution: sf3dTexRes.value || "512",
-        remesh_option: sf3dRemesh.value || "none",
-        color_saturation: (sf3dColorBoost && sf3dColorBoost.value) || "1.45",
+      await API.dispatchWorkflow("local-cpu-hunyuan3d.yml", {
+        num_inference_steps: (hy3dSteps && hy3dSteps.value) || "5",
+        octree_resolution: (hy3dOctree && hy3dOctree.value) || "256",
+        dtype: (hy3dDtype && hy3dDtype.value) || "bfloat16",
+        enable_flashvdm: "true",
         remove_bg: !removeBgChk || removeBgChk.checked ? "true" : "false",
+        crop_sheet_views: "true",
         force_rebuild: forceRebuild ? "true" : "false",
         cache_only: "false",
       });
-      toast("Started SF3D generation job!", "success");
+      toast("Started Hunyuan3D-2mv-Turbo generation job!", "success");
       setTimeout(refreshJobs, 3000);
     } catch (err) {
-      toast("Failed to start SF3D: " + err.message, "error");
+      toast("Failed to start Hunyuan3D-2mv-Turbo: " + err.message, "error");
     }
   }
 
   function findMatchingThumb(stem, inputMap) {
     const cands = [stem.toLowerCase()];
-    ["_sf3d", "_hunyuan", "_triposg"].forEach(function (suffix) {
+    ["_hunyuan", "_triposg"].forEach(function (suffix) {
       if (stem.toLowerCase().endsWith(suffix)) cands.push(stem.slice(0, -suffix.length).toLowerCase());
     });
     for (let i = 0; i < cands.length; i++) {
@@ -964,7 +964,7 @@
       document.querySelectorAll(".engine-card").forEach(function (card) {
         card.classList.toggle("active", card.contains(radio) && radio.checked);
       });
-      sf3dOptionsRow.classList.toggle("hidden", radio.value === "triposr");
+      if (hy3dOptionsRow) hy3dOptionsRow.classList.toggle("hidden", radio.value !== "hunyuan2mv");
     });
   });
 
@@ -1002,19 +1002,21 @@
         }
       );
 
-      if (engineChoice === "sf3d") {
-        uploadProgressLabel.textContent = "Starting SF3D + Auto HD & Blender job…";
-        await API.dispatchWorkflow("local-cpu-sf3d.yml", {
-          texture_resolution: sf3dTexRes.value || "512",
-          remesh_option: sf3dRemesh.value || "none",
-          color_saturation: (sf3dColorBoost && sf3dColorBoost.value) || "1.45",
+      if (engineChoice === "hunyuan2mv") {
+        uploadProgressLabel.textContent = "Starting Hunyuan3D-2mv-Turbo job…";
+        await API.dispatchWorkflow("local-cpu-hunyuan3d.yml", {
+          num_inference_steps: (hy3dSteps && hy3dSteps.value) || "5",
+          octree_resolution: (hy3dOctree && hy3dOctree.value) || "256",
+          dtype: (hy3dDtype && hy3dDtype.value) || "bfloat16",
+          enable_flashvdm: "true",
           remove_bg: !removeBgChk || removeBgChk.checked ? "true" : "false",
+          crop_sheet_views: "true",
           force_rebuild: "false",
           cache_only: "false",
         });
       }
 
-      toast("Uploaded! SF3D job started (auto HD + Blender runs on archive).", "success");
+      toast("Uploaded! Hunyuan3D-2mv-Turbo job started.", "success");
 
       // Reset modal state
       selectedUploadFile = null;

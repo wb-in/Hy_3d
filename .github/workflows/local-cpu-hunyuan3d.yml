@@ -1,0 +1,261 @@
+name: Local CPU 3D (Hunyuan3D-2mv-Turbo)
+
+on:
+  workflow_dispatch:
+    inputs:
+      num_inference_steps:
+        description: "Flow-matching steps (5 = recommended Turbo speed, 8-12 = extra detail)"
+        required: false
+        type: string
+        default: "5"
+      octree_resolution:
+        description: "Marching cubes octree resolution (higher = sharper geometry, more RAM/time)"
+        required: false
+        type: choice
+        default: "256"
+        options:
+          - "192"
+          - "256"
+          - "320"
+          - "380"
+      num_chunks:
+        description: "Decoder chunk size (8000 = safer RAM on CPU)"
+        required: false
+        type: string
+        default: "8000"
+      guidance_scale:
+        description: "Guidance embedding scale (5.0 = default Turbo)"
+        required: false
+        type: string
+        default: "5.0"
+      seed:
+        description: "Random seed for reproducible generation"
+        required: false
+        type: string
+        default: "42"
+      dtype:
+        description: "CPU compute dtype (bfloat16 = ~5 GB RAM & safe CPU ops, float16 = compact, float32 = heaviest)"
+        required: false
+        type: choice
+        default: "bfloat16"
+        options:
+          - "bfloat16"
+          - "float16"
+          - "float32"
+      enable_flashvdm:
+        description: "Use FlashVDM decoder with cached hunyuan3d-vae-v2-0-turbo"
+        required: false
+        type: boolean
+        default: true
+      max_faces:
+        description: "Optional triangle cap via quadric decimation (0 = keep full mesh)"
+        required: false
+        type: string
+        default: "0"
+      remove_bg:
+        description: "Automatically remove image background (rembg u2net CPU)"
+        required: false
+        type: boolean
+        default: true
+      crop_sheet_views:
+        description: "Auto-split 4x2 turnaround sheets (front/left/right/back) or 2-view strips"
+        required: false
+        type: boolean
+        default: true
+      force_rebuild:
+        description: "Regenerate _hunyuan.glb even if it already exists in download/"
+        required: false
+        type: boolean
+        default: false
+      cache_only:
+        description: "Download, verify & cache full Hunyuan3D-2mv-Turbo data without generating"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: local-cpu-hunyuan3d-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  hunyuan3d-2mv-turbo-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      HY3DGEN_MODELS: ${{ github.workspace }}/.cache/hy3dgen
+      HF_HOME: ${{ github.workspace }}/.cache/hf_home
+      U2NET_HOME: ${{ github.workspace }}/.cache/u2net
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Generation limit guard
+        if: inputs.cache_only != true
+        env:
+          FORCE_REBUILD: ${{ inputs.force_rebuild }}
+        run: python3 guard.py
+
+      - name: Ensure sufficient free disk space for Hunyuan3D-2mv-Turbo cache
+        run: |
+          AVAIL_GB=$(df -BG --output=avail "$GITHUB_WORKSPACE" | tail -n 1 | tr -dc '0-9')
+          echo "Available disk before cleanup: ${AVAIL_GB} GB"
+          if [ "$AVAIL_GB" -lt 26 ]; then
+            echo "Freeing unused runner toolchains (.NET, GHC, Android SDK, Boost)..."
+            sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost || true
+            df -h "$GITHUB_WORKSPACE"
+          fi
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache Hunyuan3D-2 source code
+        uses: actions/cache@v4
+        with:
+          path: .hunyuan3d_src
+          key: hunyuan3d-2mv-turbo-src-v1
+
+      - name: Clone Hunyuan3D-2 source (if not cached)
+        run: |
+          if [ ! -d ".hunyuan3d_src/hy3dgen" ]; then
+            rm -rf .hunyuan3d_src
+            git clone --depth 1 https://github.com/Tencent-Hunyuan/Hunyuan3D-2.git .hunyuan3d_src
+          else
+            echo "Using cached .hunyuan3d_src"
+          fi
+
+      - name: Cache Hunyuan3D-2mv-Turbo CPU virtualenv
+        id: cache-hy3d-venv
+        uses: actions/cache@v4
+        with:
+          path: .hunyuan3d_venv
+          key: hunyuan3d-2mv-turbo-cpu-venv-v1-py311-${{ hashFiles('requirements-hunyuan3d-cpu.txt') }}
+
+      - name: Build Hunyuan3D-2mv-Turbo CPU virtualenv (if not cached)
+        if: steps.cache-hy3d-venv.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .hunyuan3d_venv
+          source .hunyuan3d_venv/bin/activate
+          python -m pip install --upgrade pip setuptools wheel
+          pip install "torch==2.5.1" "torchvision==0.20.1" --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-hunyuan3d-cpu.txt
+          pip install --no-deps ./.hunyuan3d_src
+
+      - name: Cache full Hunyuan3D-2mv-Turbo weights, Turbo VAE & rembg u2net
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/hy3dgen
+            .cache/u2net
+          key: hunyuan3d-2mv-turbo-weights-v1
+
+      - name: Cache check / Run Hunyuan3D-2mv-Turbo on CPU
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          RAW_STEPS: ${{ inputs.num_inference_steps }}
+          RAW_OCTREE: ${{ inputs.octree_resolution }}
+          RAW_CHUNKS: ${{ inputs.num_chunks }}
+          RAW_GUIDANCE: ${{ inputs.guidance_scale }}
+          RAW_SEED: ${{ inputs.seed }}
+          RAW_DTYPE: ${{ inputs.dtype }}
+          RAW_FLASHVDM: ${{ inputs.enable_flashvdm }}
+          RAW_MAX_FACES: ${{ inputs.max_faces }}
+          RAW_REMOVE_BG: ${{ inputs.remove_bg }}
+          RAW_CROP_SHEET: ${{ inputs.crop_sheet_views }}
+          RAW_FORCE: ${{ inputs.force_rebuild }}
+          RAW_CACHE_ONLY: ${{ inputs.cache_only }}
+        run: |
+          export NUM_INFERENCE_STEPS="${RAW_STEPS:-5}"
+          export OCTREE_RESOLUTION="${RAW_OCTREE:-256}"
+          export NUM_CHUNKS="${RAW_CHUNKS:-8000}"
+          export GUIDANCE_SCALE="${RAW_GUIDANCE:-5.0}"
+          export SEED="${RAW_SEED:-42}"
+          export DTYPE="${RAW_DTYPE:-bfloat16}"
+          export MAX_FACES="${RAW_MAX_FACES:-0}"
+          if [ "$RAW_FLASHVDM" = "false" ]; then export ENABLE_FLASHVDM="false"; else export ENABLE_FLASHVDM="true"; fi
+          if [ "$RAW_REMOVE_BG" = "false" ]; then export REMOVE_BG="false"; else export REMOVE_BG="true"; fi
+          if [ "$RAW_CROP_SHEET" = "false" ]; then export CROP_SHEET_VIEWS="false"; else export CROP_SHEET_VIEWS="true"; fi
+          if [ "$RAW_FORCE" = "true" ]; then export FORCE_REBUILD="true"; else export FORCE_REBUILD="false"; fi
+          if [ "$RAW_CACHE_ONLY" = "true" ]; then export CACHE_ONLY="true"; else export CACHE_ONLY="false"; fi
+          source .hunyuan3d_venv/bin/activate
+          python run_hunyuan3d_cpu.py
+          du -sh .hunyuan3d_src .hunyuan3d_venv .cache/hy3dgen .cache/u2net 2>/dev/null || true
+
+      - name: Upload cache manifest artifact
+        if: inputs.cache_only == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: hunyuan3d-2mv-turbo-cache-manifest
+          path: .cache/hy3dgen/cache_manifest.json
+          if-no-files-found: warn
+
+      - name: Commit generated assets & sync models.json (conflict-safe)
+        if: inputs.cache_only != true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add download/*_hunyuan.glb
+          if ! git diff --cached --quiet; then
+            git commit -m "Add local CPU Hunyuan3D-2mv-Turbo 3D assets to download/"
+          fi
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main || { sleep 5; continue; }
+            python - << 'PYEOF'
+          import json
+          from pathlib import Path
+          repo = "wb-in/Hy_3d"
+          dl = Path("download")
+          inp = Path("input")
+          thumbs = {p.stem.lower(): p.name for p in inp.iterdir() if p.is_file() and p.suffix.lower() in {".png",".jpg",".jpeg",".webp"}} if inp.exists() else {}
+          models = []
+          for p in sorted(dl.glob("*.glb")):
+              stem = p.stem
+              lower = stem.lower()
+              engine = "Hunyuan3D" if "hunyuan" in lower else ("TripoSG" if "triposg" in lower else "TripoSR")
+              base = stem
+              for suf in ("_hunyuan", "_triposg"):
+                  if base.lower().endswith(suf):
+                      base = base[:-len(suf)]
+              thumb = thumbs.get(base.lower())
+              models.append({
+                  "id": p.name,
+                  "filename": p.name,
+                  "name": base,
+                  "engine": engine,
+                  "sizeBytes": p.stat().st_size,
+                  "updatedAt": None,
+                  "modelUrl": f"download/{p.name}",
+                  "fallbackUrl": f"https://raw.githubusercontent.com/{repo}/main/download/{p.name}",
+                  "downloadUrl": f"https://raw.githubusercontent.com/{repo}/main/download/{p.name}",
+                  "thumbUrl": f"input/{thumb}" if thumb else None,
+                  "thumbFallbackUrl": f"https://raw.githubusercontent.com/{repo}/main/input/{thumb}" if thumb else None,
+                  "githubUrl": f"https://github.com/{repo}/blob/main/download/{p.name}",
+              })
+          (dl / "models.json").write_text(json.dumps({"repoUrl": f"https://github.com/{repo}", "models": models}, indent=2) + "\n", encoding="utf-8")
+          print(f"Synced download/models.json with {len(models)} models.")
+          PYEOF
+            git add download/models.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Sync download/models.json"
+            fi
+            if git push origin main; then
+              break
+            fi
+            git reset --soft HEAD~1 || true
+            if [ "$i" -eq 3 ]; then exit 1; fi
+            sleep 5
+          done
+
+      - name: Upload download/ folder as artifact
+        if: always() && inputs.cache_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3d-models-local-hunyuan3d
+          path: download/*_hunyuan.glb
+          if-no-files-found: ignore

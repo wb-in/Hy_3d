@@ -13,7 +13,7 @@
       <div class="logo" aria-hidden="true">3D</div>
       <div>
         <h1>Hy_3d Studio</h1>
-        <p class="subtitle">Image → 3D .GLB · SF3D + Auto HD &amp; Blender</p>
+        <p class="subtitle">Multi-View Image → 3D .GLB · Hunyuan3D-2mv-Turbo</p>
       </div>
     </div>
 
@@ -154,7 +154,7 @@
 
         <div id="filterPills" class="filter-pills" role="tablist" aria-label="Filter by engine">
           <button type="button" class="filter-pill active" data-filter="all">All</button>
-          <button type="button" class="filter-pill" data-filter="SF3D">SF3D</button>
+          <button type="button" class="filter-pill" data-filter="Hunyuan3D">Hunyuan3D</button>
           <button type="button" class="filter-pill" data-filter="Other">Other</button>
         </div>
 
@@ -173,7 +173,7 @@
       <!-- Tab: Inputs -->
       <div id="tabInputs" class="tab-pane">
         <div class="pane-head">
-          <p class="pane-hint">Run SF3D or HF Heavy on uploaded images</p>
+          <p class="pane-hint">Run Hunyuan3D-2mv-Turbo on uploaded images</p>
           <button id="inputsUploadBtn" type="button" class="text-link-btn">+ Upload</button>
         </div>
         <div id="inputsList" class="inputs-list"></div>
@@ -218,35 +218,37 @@
         <span class="field-label">3D Engine</span>
         <div class="engine-grid">
           <label class="engine-card active">
-            <input type="radio" name="engineChoice" value="sf3d" checked />
-            <strong>SF3D + Auto Polish</strong>
-            <small>Textured PBR → HD projection → Blender cleanup</small>
+            <input type="radio" name="engineChoice" value="hunyuan2mv" checked />
+            <strong>Hunyuan3D-2mv-Turbo</strong>
+            <small>Multi-view AI shape generation (1–4 views, cached full weights)</small>
           </label>
         </div>
       </div>
 
-      <div id="sf3dOptionsRow" class="options-row">
+      <div id="hy3dOptionsRow" class="options-row">
         <label class="field">
-          <span class="field-label">SF3D Texture</span>
-          <select id="sf3dTexRes" class="select-input">
-            <option value="512" selected>512 px (faster, safer RAM)</option>
-            <option value="1024">1024 px (sharper, slower)</option>
+          <span class="field-label">Steps (Turbo)</span>
+          <select id="hy3dSteps" class="select-input">
+            <option value="5" selected>5 steps (Turbo fast)</option>
+            <option value="8">8 steps (more detail)</option>
+            <option value="12">12 steps (slowest)</option>
           </select>
         </label>
         <label class="field">
-          <span class="field-label">SF3D Remesh</span>
-          <select id="sf3dRemesh" class="select-input">
-            <option value="none" selected>None (fastest)</option>
-            <option value="triangle">Triangle</option>
-            <option value="quad">Quad</option>
+          <span class="field-label">Octree Resolution</span>
+          <select id="hy3dOctree" class="select-input">
+            <option value="192">192 (lightest)</option>
+            <option value="256" selected>256 (balanced CPU)</option>
+            <option value="320">320 (sharp)</option>
+            <option value="380">380 (highest, heavy RAM)</option>
           </select>
         </label>
         <label class="field">
-          <span class="field-label">SF3D Color Boost</span>
-          <select id="sf3dColorBoost" class="select-input">
-            <option value="1.0">Natural (1.0×)</option>
-            <option value="1.45" selected>Vivid (1.45×)</option>
-            <option value="1.75">Vibrant (1.75×)</option>
+          <span class="field-label">Compute Dtype</span>
+          <select id="hy3dDtype" class="select-input">
+            <option value="bfloat16" selected>bfloat16 (~5 GB RAM)</option>
+            <option value="float16">float16 (compact)</option>
+            <option value="float32">float32 (heaviest)</option>
           </select>
         </label>
       </div>
@@ -286,7 +288,7 @@
       </div>
 
       <p class="modal-copy">
-        Your token stays <strong>only in your browser</strong> and calls GitHub directly to upload images, start SF3D/HF jobs, and delete models. Nothing is stored in the repo.
+        Your token stays <strong>only in your browser</strong> and calls GitHub directly to upload images, start Hunyuan3D-2mv-Turbo/HF jobs, and delete models. Nothing is stored in the repo.
       </p>
       <p class="modal-copy small">
         Required fine-grained permissions on <code>wb-in/Hy_3d</code>: <strong>Contents (Read &amp; write)</strong> and <strong>Actions (Read &amp; write)</strong>.

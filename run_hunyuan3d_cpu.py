@@ -1,0 +1,627 @@
+"""Run Tencent Hunyuan3D-2mv-Turbo locally on CPU inside GitHub Actions.
+
+Model files cached inside $HY3DGEN_MODELS (default ~/.cache/hy3dgen):
+  - tencent/Hunyuan3D-2mv:
+      * config.json, LICENSE, NOTICE, README.md
+      * hunyuan3d-dit-v2-mv-turbo/config.yaml
+      * hunyuan3d-dit-v2-mv-turbo/model.fp16.safetensors  (~4.93 GB)
+  - tencent/Hunyuan3D-2:
+      * hunyuan3d-vae-v2-0-turbo/config.yaml
+      * hunyuan3d-vae-v2-0-turbo/model.fp16.safetensors   (~0.41 GB, used by FlashVDM)
+  - $U2NET_HOME (default ~/.cache/u2net):
+      * u2net.onnx                                        (~176 MB, rembg background removal)
+
+Duplicate .ckpt files (~4.93 GB) are intentionally skipped because
+use_safetensors=True loads only the .safetensors weights and GitHub Actions
+caps repository caches at 10 GB total.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import json
+import os
+import resource
+import sys
+import time
+import traceback
+from collections import deque
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+SUPPORTED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
+
+MV_REPO_ID = "tencent/Hunyuan3D-2mv"
+MV_SUBFOLDER = "hunyuan3d-dit-v2-mv-turbo"
+MV_REQUIRED_FILES = [
+    "config.json",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    f"{MV_SUBFOLDER}/config.yaml",
+    f"{MV_SUBFOLDER}/model.fp16.safetensors",
+]
+
+VAE_REPO_ID = "tencent/Hunyuan3D-2"
+VAE_SUBFOLDER = "hunyuan3d-vae-v2-0-turbo"
+VAE_REQUIRED_FILES = [
+    f"{VAE_SUBFOLDER}/config.yaml",
+    f"{VAE_SUBFOLDER}/model.fp16.safetensors",
+]
+
+
+def parse_bool(raw: str | bool | None, default: bool = True) -> bool:
+    if raw is None:
+        return default
+    if isinstance(raw, bool):
+        return raw
+    val = raw.strip().lower()
+    if val in {"1", "true", "yes", "y", "on"}:
+        return True
+    if val in {"0", "false", "no", "n", "off"}:
+        return False
+    return default
+
+
+def parse_int(raw: str | None, default: int, min_val: int | None = None, max_val: int | None = None) -> int:
+    try:
+        val = int(str(raw).strip()) if raw not in (None, "") else default
+    except ValueError:
+        val = default
+    if min_val is not None:
+        val = max(min_val, val)
+    if max_val is not None:
+        val = min(max_val, val)
+    return val
+
+
+def parse_float(raw: str | None, default: float, min_val: float | None = None, max_val: float | None = None) -> float:
+    try:
+        val = float(str(raw).strip()) if raw not in (None, "") else default
+    except ValueError:
+        val = default
+    if min_val is not None:
+        val = max(min_val, val)
+    if max_val is not None:
+        val = min(max_val, val)
+    return val
+
+
+def rss_gb() -> float:
+    try:
+        # On Linux ru_maxrss is in kilobytes
+        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024)
+    except Exception:
+        return 0.0
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def ensure_full_cache(models_root: Path, u2net_home: Path, hf_token: str | None, verify_sha256: bool = True) -> dict:
+    """Download and verify all runtime data for Hunyuan3D-2mv-Turbo into local cache dirs."""
+    from huggingface_hub import HfApi, hf_hub_download
+
+    models_root.mkdir(parents=True, exist_ok=True)
+    u2net_home.mkdir(parents=True, exist_ok=True)
+
+    api = HfApi(token=hf_token or None)
+    manifest: dict = {
+        "model": "Hunyuan3D-2mv-Turbo",
+        "updatedAt": datetime.now(tz=timezone.utc).isoformat(),
+        "modelsRoot": str(models_root),
+        "u2netHome": str(u2net_home),
+        "repos": {},
+        "files": [],
+    }
+
+    download_plan = [
+        (MV_REPO_ID, MV_REQUIRED_FILES),
+        (VAE_REPO_ID, VAE_REQUIRED_FILES),
+    ]
+
+    for repo_id, rel_files in download_plan:
+        local_repo_dir = models_root / repo_id
+        local_repo_dir.mkdir(parents=True, exist_ok=True)
+
+        revision = "main"
+        try:
+            info = api.model_info(repo_id=repo_id)
+            if info.sha:
+                revision = info.sha
+        except Exception as exc:
+            print(f"[cache] Note: could not fetch repo revision for {repo_id}: {exc}")
+        manifest["repos"][repo_id] = revision
+
+        for rel in rel_files:
+            dest = local_repo_dir / rel
+            if dest.is_file() and dest.stat().st_size > 0:
+                print(f"[cache] HIT  {repo_id}/{rel} ({dest.stat().st_size / (1024**2):.2f} MB)")
+            else:
+                print(f"[cache] GET  {repo_id}/{rel} ...")
+                t0 = time.time()
+                hf_hub_download(
+                    repo_id=repo_id,
+                    filename=rel,
+                    local_dir=str(local_repo_dir),
+                    token=hf_token or None,
+                )
+                elapsed = time.time() - t0
+                if not dest.is_file() or dest.stat().st_size == 0:
+                    raise RuntimeError(f"Downloaded file missing or empty: {dest}")
+                print(f"[cache] DONE {repo_id}/{rel} ({dest.stat().st_size / (1024**2):.2f} MB in {elapsed:.1f}s)")
+
+            entry = {
+                "repo": repo_id,
+                "path": rel,
+                "sizeBytes": dest.stat().st_size,
+            }
+            if verify_sha256:
+                if rel.endswith(".safetensors"):
+                    # Verify safetensors header parses cleanly before hashing
+                    from safetensors import safe_open
+                    with safe_open(str(dest), framework="pt", device="cpu") as sf:
+                        entry["tensorCount"] = len(sf.keys())
+                entry["sha256"] = sha256_file(dest)
+            manifest["files"].append(entry)
+
+    # Warm rembg u2net weights into $U2NET_HOME
+    os.environ["U2NET_HOME"] = str(u2net_home)
+    from rembg import new_session
+    print(f"[cache] Ensuring rembg u2net session in {u2net_home} ...")
+    _ = new_session("u2net")
+    for f in sorted(u2net_home.glob("*")):
+        if f.is_file():
+            entry = {
+                "repo": "rembg/u2net",
+                "path": f.name,
+                "sizeBytes": f.stat().st_size,
+            }
+            if verify_sha256:
+                entry["sha256"] = sha256_file(f)
+            manifest["files"].append(entry)
+
+    total_bytes = sum(item["sizeBytes"] for item in manifest["files"])
+    manifest["totalBytes"] = total_bytes
+    manifest["totalGB"] = round(total_bytes / (1024**3), 3)
+
+    manifest_path = models_root / "cache_manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    print(
+        f"[cache] Full Hunyuan3D-2mv-Turbo cache verified: {len(manifest['files'])} files, "
+        f"{manifest['totalGB']:.2f} GB total. Manifest written to {manifest_path}"
+    )
+    return manifest
+
+
+def apply_cpu_compatibility_patches(torch_module) -> None:
+    """Patch CUDA-only SDPA context managers and bfloat16->numpy marching cubes conversion on CPU."""
+    if not torch_module.cuda.is_available():
+        def _cpu_sdp_kernel(*_args, **_kwargs):
+            return contextlib.nullcontext()
+        torch_module.backends.cuda.sdp_kernel = _cpu_sdp_kernel
+        print("[cpu-patch] Wrapped torch.backends.cuda.sdp_kernel -> nullcontext for CPU SDPA.")
+
+    # skimage.measure.marching_cubes requires numpy-compatible dtype (bfloat16 fails .numpy()).
+    from hy3dgen.shapegen.models.autoencoders import surface_extractors
+    from skimage import measure
+
+    def _safe_mc_run(self, grid_logit, *, mc_level, bounds, octree_resolution, **kwargs):
+        vol = grid_logit.detach().to(device="cpu", dtype=torch_module.float32).numpy()
+        vertices, faces, _normals, _ = measure.marching_cubes(vol, mc_level, method="lewiner")
+        grid_size, bbox_min, bbox_size = self._compute_box_stat(bounds, octree_resolution)
+        vertices = vertices / grid_size * bbox_size + bbox_min
+        return vertices, faces
+
+    surface_extractors.MCSurfaceExtractor.run = _safe_mc_run
+    print("[cpu-patch] Patched MCSurfaceExtractor.run to cast bfloat16/float16 logits to float32 before marching_cubes.")
+
+
+def split_turnaround_sheet_views(img: Image.Image, image_name: str = "") -> dict[str, Image.Image] | None:
+    """Detect a 4x2 orthographic turnaround sheet (FRONT | LEFT | RIGHT | BACK on top row)
+    and return a dict mapping view names to cropped PIL images for Hunyuan3D-2mv-Turbo.
+    """
+    w, h = img.size
+    if w < int(h * 1.45) or w < 700 or h < 400:
+        return None
+
+    arr = np.array(img.convert("RGB"))
+    border = np.concatenate(
+        [arr[:8, :].reshape(-1, 3), arr[-8:, :].reshape(-1, 3), arr[:, :8].reshape(-1, 3), arr[:, -8:].reshape(-1, 3)],
+        axis=0,
+    )
+    bg = np.median(border, axis=0)
+    is_light_studio = float(bg.mean()) >= 180 and float(np.ptp(bg)) <= 40
+    name_hint = any(k in image_name.lower() for k in ("sheet", "turnaround", "multiview", "ortho", "_mv"))
+    if not is_light_studio and not name_hint:
+        return None
+
+    diff = np.abs(arr.astype(np.int16) - bg.astype(np.int16)).max(axis=2)
+    sat = np.ptp(arr.astype(np.int16), axis=2)
+    fg = ~((diff < 20) | ((sat < 14) & (arr.mean(axis=2) > 195)))
+
+    row_mean = fg.mean(axis=1)
+    y_lo, y_hi = int(h * 0.44), int(h * 0.56)
+    y_split = y_lo + int(np.argmin(row_mean[y_lo:y_hi]))
+
+    top_col = fg[:y_split, :].mean(axis=0)
+    # Find the 3 column dividers between the 4 top-row panels (near 25%, 50%, 75%)
+    x_splits = []
+    for frac in (0.25, 0.50, 0.75):
+        lo = int(w * (frac - 0.04))
+        hi = int(w * (frac + 0.04))
+        x_splits.append(lo + int(np.argmin(top_col[lo:hi])))
+
+    if not name_hint and (row_mean[y_split] > 0.08 or any(top_col[xs] > 0.08 for xs in x_splits)):
+        return None
+
+    xs = [0, x_splits[0], x_splits[1], x_splits[2], w]
+    view_names = ["front", "left", "right", "back"]
+    views: dict[str, Image.Image] = {}
+
+    for idx, view_tag in enumerate(view_names):
+        x0, x1 = xs[idx], xs[idx + 1]
+        pw = x1 - x0
+        px = max(4, int(pw * 0.03))
+        py = max(4, int(y_split * 0.03))
+        py_bot = max(py, int(y_split * 0.14))  # trim small caption labels under panel
+        crop = img.crop((x0 + px, py, x1 - px, y_split - py_bot))
+        if crop.size[0] >= 64 and crop.size[1] >= 64:
+            views[view_tag] = crop
+
+    if "front" not in views:
+        return None
+
+    print(
+        f"  [Turnaround 4x2] Detected sheet '{image_name}' ({w}x{h}) -> "
+        f"feeding {list(views.keys())} into Hunyuan3D-2mv-Turbo!"
+    )
+    return views
+
+
+def split_two_view_strip(rgba: Image.Image, image_name: str = "") -> dict[str, Image.Image] | None:
+    """If a wide image holds two separated subjects side-by-side (e.g. Front + Back), split them."""
+    arr = np.array(rgba, dtype=np.uint8)
+    h, w = arr.shape[:2]
+    if w < int(h * 1.25):
+        return None
+
+    alpha_mask = arr[:, :, 3] > 128
+    col_sum = alpha_mask.sum(axis=0)
+    active = col_sum >= max(4, int(h * 0.02))
+    runs: list[tuple[int, int]] = []
+    in_run = False
+    start = 0
+    for x in range(w):
+        if active[x] and not in_run:
+            start = x
+            in_run = True
+        elif not active[x] and in_run:
+            runs.append((start, x))
+            in_run = False
+    if in_run:
+        runs.append((start, w))
+
+    merge_gap = max(2, int(w * 0.012))
+    merged: list[tuple[int, int]] = []
+    for r0, r1 in runs:
+        if merged and (r0 - merged[-1][1]) <= merge_gap:
+            merged[-1] = (merged[-1][0], r1)
+        else:
+            merged.append((r0, r1))
+
+    scored = [(r0, r1, r1 - r0, int(alpha_mask[:, r0:r1].sum())) for r0, r1 in merged]
+    if not scored:
+        return None
+    max_px = max(s[3] for s in scored)
+    significant = [s for s in scored if s[2] >= max(16, int(w * 0.12)) and s[3] >= int(max_px * 0.25)]
+    if len(significant) != 2:
+        return None
+
+    pad = max(6, int(w * 0.01))
+    left_box = (max(0, significant[0][0] - pad), 0, min(w, significant[0][1] + pad), h)
+    right_box = (max(0, significant[1][0] - pad), 0, min(w, significant[1][1] + pad), h)
+    print(f"  [2-View Strip] Detected front + back in '{image_name}' -> splitting both views.")
+    return {
+        "front": rgba.crop(left_box),
+        "back": rgba.crop(right_box),
+    }
+
+
+def remove_bg_rgba(img: Image.Image, rembg_session, view_label: str) -> Image.Image:
+    from rembg import remove
+
+    rgba = remove(img.convert("RGBA"), session=rembg_session)
+    if not isinstance(rgba, Image.Image):
+        rgba = Image.fromarray(np.asarray(rgba)).convert("RGBA")
+    else:
+        rgba = rgba.convert("RGBA")
+    alpha = np.array(rgba)[..., 3]
+    if not np.any(alpha > 16):
+        raise RuntimeError(
+            f"Background removal produced an empty mask for view '{view_label}'. "
+            "Try running with remove_bg=false or a clearer image."
+        )
+    return rgba
+
+
+def prepare_views(
+    image_path: Path,
+    remove_bg: bool,
+    crop_sheet_views: bool,
+    rembg_session,
+) -> dict[str, Image.Image]:
+    with Image.open(image_path) as opened:
+        img = opened.copy().convert("RGBA")
+
+    if crop_sheet_views:
+        sheet_views = split_turnaround_sheet_views(img, image_path.name)
+        if sheet_views is not None:
+            if remove_bg:
+                return {
+                    tag: remove_bg_rgba(view_img, rembg_session, f"{image_path.name}:{tag}")
+                    for tag, view_img in sheet_views.items()
+                }
+            return sheet_views
+
+    if remove_bg:
+        rgba = remove_bg_rgba(img, rembg_session, image_path.name)
+    else:
+        rgba = img
+
+    if crop_sheet_views:
+        pair = split_two_view_strip(rgba, image_path.name)
+        if pair is not None:
+            return pair
+
+    return {"front": rgba}
+
+
+def _compute_signed_volume(verts: np.ndarray, faces: np.ndarray) -> float:
+    if len(faces) == 0:
+        return 0.0
+    v0 = verts[faces[:, 0]]
+    v1 = verts[faces[:, 1]]
+    v2 = verts[faces[:, 2]]
+    return float(np.sum(np.einsum("ij,ij->i", v0, np.cross(v1, v2))) / 6.0)
+
+
+def _remove_small_components(mesh, min_face_ratio: float = 0.005):
+    import trimesh
+
+    faces = np.asarray(mesh.faces)
+    if len(faces) == 0:
+        return mesh
+    adj = mesh.face_adjacency
+    if len(adj) == 0:
+        return mesh
+    graph: list[list[int]] = [[] for _ in range(len(faces))]
+    for a, b in adj:
+        graph[int(a)].append(int(b))
+        graph[int(b)].append(int(a))
+
+    visited = np.zeros(len(faces), dtype=bool)
+    components: list[list[int]] = []
+    for i in range(len(faces)):
+        if visited[i]:
+            continue
+        q = deque([i])
+        visited[i] = True
+        comp = [i]
+        while q:
+            cur = q.popleft()
+            for nb in graph[cur]:
+                if not visited[nb]:
+                    visited[nb] = True
+                    q.append(nb)
+                    comp.append(nb)
+        components.append(comp)
+
+    if len(components) <= 1:
+        return mesh
+    max_len = max(len(c) for c in components)
+    keep_thresh = max(1, int(max_len * min_face_ratio))
+    keep_faces = [f for c in components if len(c) >= keep_thresh for f in c]
+    if not keep_faces or len(keep_faces) == len(faces):
+        return mesh
+    cleaned = mesh.submesh([keep_faces], append=True)
+    if isinstance(cleaned, trimesh.Trimesh):
+        print(f"  [refine] Removed {len(faces) - len(cleaned.faces)} floater faces across {len(components) - 1} tiny island(s).")
+        return cleaned
+    return mesh
+
+
+def refine_geometry(mesh, max_faces: int = 0):
+    """Clean degenerate faces, tiny floaters, orientation, and optionally reduce triangle count."""
+    import trimesh
+    from hy3dgen.shapegen import FaceReducer, DegenerateFaceRemover, FloaterRemover
+
+    try:
+        mesh = FloaterRemover()(mesh)
+        mesh = DegenerateFaceRemover()(mesh)
+    except Exception as exc:
+        print(f"  [refine] hy3dgen postprocessor fallback ({exc}); using trimesh cleanup.")
+        mesh.remove_degenerate_faces()
+        mesh.remove_duplicate_faces()
+        mesh.remove_unreferenced_vertices()
+        mesh = _remove_small_components(mesh)
+
+    if max_faces > 0 and len(mesh.faces) > max_faces:
+        print(f"  [refine] Decimating mesh from {len(mesh.faces)} -> {max_faces} faces...")
+        mesh = FaceReducer()(mesh, max_facenum=max_faces)
+
+    if not isinstance(mesh, trimesh.Trimesh):
+        if isinstance(mesh, trimesh.Scene) and mesh.geometry:
+            mesh = trimesh.util.concatenate(list(mesh.geometry.values()))
+        else:
+            raise RuntimeError("Mesh refinement produced an invalid geometry object.")
+
+    mesh.remove_unreferenced_vertices()
+    if mesh.is_watertight and _compute_signed_volume(np.asarray(mesh.vertices), np.asarray(mesh.faces)) < 0:
+        mesh.invert()
+        print("  [refine] Flipped inverted watertight normals outward.")
+    mesh.fix_normals()
+    return mesh
+
+
+def collect_images(input_dir: Path) -> list[Path]:
+    if not input_dir.exists():
+        return []
+    return sorted(
+        p for p in input_dir.iterdir()
+        if p.is_file() and p.suffix.lower() in SUPPORTED_EXTENSIONS
+    )
+
+
+def main() -> int:
+    input_dir = Path(os.environ.get("INPUT_DIR", "input"))
+    output_dir = Path(os.environ.get("OUTPUT_DIR", "download"))
+    models_root = Path(os.environ.get("HY3DGEN_MODELS", str(Path.home() / ".cache" / "hy3dgen")))
+    u2net_home = Path(os.environ.get("U2NET_HOME", str(Path.home() / ".cache" / "u2net")))
+    hf_token = (os.environ.get("HF_TOKEN") or "").strip() or None
+
+    os.environ["HY3DGEN_MODELS"] = str(models_root)
+    os.environ["U2NET_HOME"] = str(u2net_home)
+
+    steps = parse_int(os.environ.get("NUM_INFERENCE_STEPS"), 5, 1, 50)
+    octree_resolution = parse_int(os.environ.get("OCTREE_RESOLUTION"), 256, 128, 512)
+    num_chunks = parse_int(os.environ.get("NUM_CHUNKS"), 8000, 1000, 64000)
+    guidance_scale = parse_float(os.environ.get("GUIDANCE_SCALE"), 5.0, 0.0, 20.0)
+    seed = parse_int(os.environ.get("SEED"), 42, 0, 2**31 - 1)
+    max_faces = parse_int(os.environ.get("MAX_FACES"), 0, 0, 500000)
+    enable_flashvdm = parse_bool(os.environ.get("ENABLE_FLASHVDM"), True)
+    dtype_name = (os.environ.get("DTYPE") or "bfloat16").strip().lower()
+    remove_bg = parse_bool(os.environ.get("REMOVE_BG"), True)
+    crop_sheet_views = parse_bool(os.environ.get("CROP_SHEET_VIEWS"), True)
+    force_rebuild = parse_bool(os.environ.get("FORCE_REBUILD"), False)
+    cache_only = parse_bool(os.environ.get("CACHE_ONLY"), False)
+
+    print("=== Hunyuan3D-2mv-Turbo CPU Runner ===")
+    print(f"  HY3DGEN_MODELS       : {models_root}")
+    print(f"  U2NET_HOME           : {u2net_home}")
+    print(f"  CACHE_ONLY           : {cache_only}")
+    print(f"  DTYPE                : {dtype_name}")
+    print(f"  NUM_INFERENCE_STEPS  : {steps}")
+    print(f"  OCTREE_RESOLUTION    : {octree_resolution}")
+    print(f"  NUM_CHUNKS           : {num_chunks}")
+    print(f"  GUIDANCE_SCALE       : {guidance_scale}")
+    print(f"  SEED                 : {seed}")
+    print(f"  ENABLE_FLASHVDM      : {enable_flashvdm}")
+    print(f"  MAX_FACES            : {max_faces}")
+    print(f"  REMOVE_BG            : {remove_bg}")
+    print(f"  CROP_SHEET_VIEWS     : {crop_sheet_views}")
+    print(f"  FORCE_REBUILD        : {force_rebuild}")
+
+    # Always ensure full runtime model cache is complete and verified first
+    ensure_full_cache(models_root, u2net_home, hf_token, verify_sha256=cache_only)
+
+    if cache_only:
+        print("[cache-only] All Hunyuan3D-2mv-Turbo data cached & verified. Exiting cleanly.")
+        return 0
+
+    images = collect_images(input_dir)
+    if not images:
+        print(f"No supported images found in {input_dir}/.")
+        return 0
+
+    pending: list[tuple[Path, Path]] = []
+    output_dir.mkdir(parents=True, exist_ok=True)
+    for img_path in images:
+        out_path = output_dir / f"{img_path.stem}_hunyuan.glb"
+        if out_path.exists() and not force_rebuild:
+            print(f"[skip] {out_path} already exists (set force_rebuild=true to regenerate).")
+            continue
+        pending.append((img_path, out_path))
+
+    if not pending:
+        print("All input images already have corresponding *_hunyuan.glb outputs.")
+        return 0
+
+    import torch
+    from rembg import new_session
+    from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline
+
+    dtype_map = {
+        "float16": torch.float16,
+        "fp16": torch.float16,
+        "bfloat16": torch.bfloat16,
+        "bf16": torch.bfloat16,
+        "float32": torch.float32,
+        "fp32": torch.float32,
+    }
+    if dtype_name not in dtype_map:
+        raise ValueError(f"Unsupported DTYPE '{dtype_name}'. Use bfloat16, float16, or float32.")
+    dtype = dtype_map[dtype_name]
+
+    cpu_threads = max(1, os.cpu_count() or 2)
+    torch.set_num_threads(cpu_threads)
+    apply_cpu_compatibility_patches(torch)
+
+    print(f"[init] Loading Hunyuan3D-2mv-Turbo on CPU (dtype={dtype}, threads={cpu_threads})...")
+    t_load = time.time()
+    pipeline = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(
+        MV_REPO_ID,
+        subfolder=MV_SUBFOLDER,
+        variant="fp16",
+        use_safetensors=True,
+        device="cpu",
+        dtype=dtype,
+    )
+    if enable_flashvdm:
+        print("[init] Enabling FlashVDM with cached hunyuan3d-vae-v2-0-turbo...")
+        pipeline.enable_flashvdm(enabled=True, mc_algo="mc", replace_vae=True)
+        pipeline.vae.to(device="cpu", dtype=dtype)
+    print(f"[init] Pipeline ready in {time.time() - t_load:.1f}s (peak RSS: {rss_gb():.2f} GB)")
+
+    rembg_session = new_session("u2net") if remove_bg else None
+
+    failures = 0
+    for idx, (img_path, out_path) in enumerate(pending, start=1):
+        print(f"\n[{idx}/{len(pending)}] Generating {out_path.name} from {img_path.name}...")
+        t0 = time.time()
+        try:
+            views = prepare_views(img_path, remove_bg, crop_sheet_views, rembg_session)
+            print(f"  Views passed to pipeline: {list(views.keys())}")
+            generator = torch.Generator(device="cpu").manual_seed(seed)
+            mesh = pipeline(
+                image=views,
+                num_inference_steps=steps,
+                guidance_scale=guidance_scale,
+                octree_resolution=octree_resolution,
+                num_chunks=num_chunks,
+                generator=generator,
+                mc_algo="mc",
+                output_type="trimesh",
+            )[0]
+            if mesh is None or len(mesh.faces) == 0:
+                raise RuntimeError("Pipeline returned an empty 3D mesh.")
+            mesh = refine_geometry(mesh, max_faces=max_faces)
+            mesh.export(str(out_path))
+            size_mb = out_path.stat().st_size / (1024 * 1024)
+            print(
+                f"  SUCCESS: {out_path.name} ({len(mesh.vertices)} verts, {len(mesh.faces)} faces, "
+                f"{size_mb:.2f} MB) in {time.time() - t0:.1f}s (peak RSS: {rss_gb():.2f} GB)"
+            )
+        except Exception as exc:
+            failures += 1
+            print(f"::error title=Hunyuan3D-2mv-Turbo failed on {img_path.name}::{exc}")
+            traceback.print_exc()
+
+    if failures:
+        print(f"\nCompleted with {failures} failure(s) out of {len(pending)} model(s).")
+        return 1
+    print(f"\nAll {len(pending)} Hunyuan3D-2mv-Turbo model(s) generated successfully.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

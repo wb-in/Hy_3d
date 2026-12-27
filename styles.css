@@ -697,7 +697,6 @@ model-viewer {
   color: #67e8f9;
 }
 
-.badge.sf3d { background: rgba(167, 139, 250, 0.22); color: #c4b5fd; }
 .badge.hunyuan3d { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; }
 .badge.local { background: rgba(251, 191, 36, 0.2); color: #fde68a; }
 .badge.success { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; }

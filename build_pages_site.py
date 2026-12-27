@@ -28,8 +28,6 @@ def git_last_modified(path: Path) -> str:
 
 def detect_engine(stem: str) -> str:
     lower = stem.lower()
-    if lower.endswith("_sf3d") or "-sf3d" in lower:
-        return "SF3D"
     if lower.endswith("_hunyuan") or "hunyuan" in lower:
         return "Hunyuan3D"
     if lower.endswith("_triposg") or "triposg" in lower:
@@ -39,7 +37,7 @@ def detect_engine(stem: str) -> str:
 
 def display_name_for(stem: str) -> str:
     clean = stem
-    for suffix in ("_sf3d", "_hunyuan", "_triposg"):
+    for suffix in ("_hunyuan", "_triposg"):
         if clean.lower().endswith(suffix):
             clean = clean[: -len(suffix)]
             break
@@ -50,7 +48,7 @@ def find_source_image(input_dir: Path, stem: str) -> Path | None:
     if not input_dir.exists():
         return None
     candidates = [stem]
-    for suffix in ("_sf3d", "_hunyuan", "_triposg"):
+    for suffix in ("_hunyuan", "_triposg"):
         if stem.lower().endswith(suffix):
             candidates.append(stem[: -len(suffix)])
     for cand in candidates:

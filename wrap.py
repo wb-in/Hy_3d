@@ -1,7 +1,7 @@
-"""Paint the input artwork back onto an SF3D model.
+"""Paint the input artwork back onto a UV-textured 3D model.
 Usage: python3 wrap.py model.glb input.png output.glb
 Needs: pip install trimesh numpy scipy pillow opencv-python-headless
-Use the SAME square image SF3D was built from, on a plain light background.
+Use the SAME square image the model was built from, on a plain light background.
 """
 import sys
 import trimesh,numpy as np,cv2

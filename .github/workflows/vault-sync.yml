@@ -3,7 +3,7 @@ name: Vault Sync & 24h Cleanup
 on:
   workflow_run:
     workflows:
-      - "Local CPU 3D (SF3D)"
+      - "Local CPU 3D (Hunyuan3D-2mv-Turbo)"
     types:
       - completed
   schedule:
@@ -98,7 +98,7 @@ jobs:
           git add assets/
           if ! git diff --cached --quiet; then
             sleep 25
-            git commit -m "Auto-archive SF3D, HD, Blender-polished GLBs & previews"
+            git commit -m "Auto-archive Hunyuan3D-2mv-Turbo, polished GLBs & previews"
             git push origin main
           else
             echo "Open_Asset already up to date."

@@ -1,33 +1,24 @@
-# Hy_3d — SF3D 3D Asset Factory (with Auto Optimization)
+# Hy_3d — Hunyuan3D-2mv-Turbo 3D Asset Factory
 
-Upload an image to **`input/`** and run **`Local CPU 3D (SF3D)`**.
-When SF3D finishes, **`Vault Sync & 24h Cleanup`** runs automatically and saves every finished tier into `wb-in/Open_Asset/assets/<name>/`:
+Upload an image (or 4×2 turnaround sheet) to **`input/`** and run **`Local CPU 3D (Hunyuan3D-2mv-Turbo)`**.
 
-1. **`<name>_sf3d.glb`** — Raw Stable Fast 3D output
-2. **`<name>_sf3d_hd.glb`** — Crisp HD texture projection (single-view OR **full 6-view** for turnaround sheets!)
-3. **`<name>_sf3d_game.glb`** — Headless **Blender 5.0.1** polish (hole-free cleanup, grounded floor pivot, max 15,000 tris, soft Ambient Occlusion crevice shadows)
-4. **`<name>_sf3d_mobile.glb`** — **Meshoptimizer `gltfpack`** compressed mobile copy (~5–6× smaller, for Unity/Godot/Unreal/web)
-5. **`preview.jpg`** — Smooth 4-angle preview image (`FRONT`, `HERO 3/4`, `RIGHT`, `BACK`)
+> **SF3D** and its data/workflow/dependencies have been permanently removed and replaced by **`tencent/Hunyuan3D-2mv` (`hunyuan3d-dit-v2-mv-turbo`)** with full local Actions caching.
 
-> Old **TripoSR** has been removed; this pipeline is now **SF3D-only**.
+When generation finishes, **`Vault Sync & 24h Cleanup`** runs automatically (when `VAULT_TOKEN` is configured) and archives finished assets into `wb-in/Open_Asset/assets/<name>/`.
 
 ---
 
-## Best Results: Feed a Clean 6-View Turnaround Sheet (Option A)
+## Multi-View Support (True 4-View Shape Fusion)
 
-You can upload **either**:
-- **Single image** (e.g. `goblin_king.png`) — fast, sharp front view; SF3D guesses the back.
-- **6-view turnaround sheet** (e.g. `dragon_mv_sheet.png`) — **best quality from every angle!** Our pipeline automatically:
-  1. Crops the **top-left `FRONT`** panel for SF3D to build the 3D shape.
-  2. Splits **`FRONT`**, **`LEFT`**, **`RIGHT`**, **`BACK`**, **`TOP`**, and **`BOTTOM`** cleanly (stripping text captions & thin divider lines).
-  3. Paints **all 6 real views** onto the 3D model's `1024×1024` texture (automatically checking left/right & top/bottom orientation so swapped labels never paint backwards!).
-  4. Runs Blender polish + soft AO + `gltfpack` compression + smooth preview render.
+You can upload:
+- **Single image** (e.g. `goblin_king.png`) — fed as `front`.
+- **2-view strip** (e.g. `hero_fb.png`) — side-by-side `front` + `back` auto-split.
+- **4×2 turnaround sheet** (e.g. `dragon_mv_sheet.png`) — top row **`FRONT`**, **`LEFT`**, **`RIGHT`**, **`BACK`** is automatically split (caption labels trimmed) and passed directly into **Hunyuan3D-2mv-Turbo** (`MVImageProcessorV2`).
 
-### Example: Good 6-View Turnaround Sheet (Demo)
+> **Note:** `hunyuan3d-dit-v2-mv-turbo` is a **shape generator** (high-detail untextured geometry `.glb`). For textured PBR models via Hugging Face ZeroGPU, use the **`HF Heavy 3D (ZeroGPU)`** workflow (`backend=hunyuan21`).
 
-![Good 6-View Turnaround Sheet Demo](docs/turnaround_demo.png)
-
-### Required Layout (4 Columns × 2 Rows, Landscape ~16:9)
+### Example: Good 4×2 Turnaround Sheet
+![Good Turnaround Sheet Demo](docs/turnaround_demo.png)
 
 ```text
 +---------------+---------------+---------------+---------------+
@@ -37,38 +28,34 @@ You can upload **either**:
 +---------------+---------------+---------------+---------------+
 ```
 
-| ✅ DO (Max Results) | ❌ DON'T (Hurts 3D Quality) |
-|---|---|
-| Pure white or clean light flat studio background | Dark scenes, room backgrounds, or **angled mirror-room photos** |
-| Straight **orthographic** views (no camera tilt/perspective) | Tilted dramatic camera angles or cropped wings/horns |
-| Same exact pose & proportions in every panel | Different wing positions or head angles per panel |
-| Keep text labels cleanly **below** each panel | Text labels overlapping claws, wings, or tails |
-| Matte-satin painted look (clear colors, soft lighting) | Blinding white glare spots, smoke, fire particles, or ground clutter |
-| Use `_sheet` in filename (e.g. `my_boss_sheet.png`) | Uploading tiny blurry thumbnails (`< 700px` wide) |
+---
 
-### Copy-Paste Prompt for Generating Turnaround Sheets
+## Full Data Cache Layout
 
-```text
-Orthographic 4x2 character turnaround model sheet of [YOUR SUBJECT], clean flat light-gray/white studio background (#F2F4F7), subtle thin grid dividers. Top row left-to-right: FRONT VIEW, LEFT PROFILE, RIGHT PROFILE, BACK VIEW. Bottom row left-to-right: TOP VIEW (DORSAL), BOTTOM VIEW (VENTRAL), 3/4 PERSPECTIVE, DETAIL CALLOUTS. Identical neutral standing pose, exact matching proportions, horns, wings, and tail across every orthographic view. Short small text labels strictly below each subject (never touching the body). Stylized hand-painted game-ready PBR matte-satin texture, zero harsh white glare, zero smoke, zero fire particles, zero floor shadows. 16:9 landscape high resolution.
-```
+Running **`Actions → Local CPU 3D (Hunyuan3D-2mv-Turbo) → Run workflow`** with **`cache_only: true`** downloads, verifies (SHA-256 + `safetensors` header check), and caches:
 
-> **Honest note:** SF3D itself only reads the single **FRONT** panel to build the 3D shape; the other 5 views sharpen and correct **every side's texture** (`FRONT`, `LEFT`, `RIGHT`, `BACK`, `TOP`, `BOTTOM`). For true AI multi-view *shape* fusion from all angles, a GPU-based generator (e.g. Hunyuan3D-2 Multi-View / InstantMesh / Unique3D) is required.
+| Cache Path | Contents | Approx. Size |
+|---|---|---|
+| `.hunyuan3d_src/` | `Tencent-Hunyuan/Hunyuan3D-2` source code | ~50 MB |
+| `.hunyuan3d_venv/` | Python 3.11 CPU virtualenv (`torch==2.5.1`, `hy3dgen`, `diffusers`, `transformers`, `rembg`, `pymeshlab`, `trimesh`, `scikit-image`) | ~1.5 GB |
+| `.cache/hy3dgen/tencent/Hunyuan3D-2mv/` | `config.json`, `LICENSE`, `NOTICE`, `README.md`, `hunyuan3d-dit-v2-mv-turbo/config.yaml`, `hunyuan3d-dit-v2-mv-turbo/model.fp16.safetensors` | ~4.93 GB |
+| `.cache/hy3dgen/tencent/Hunyuan3D-2/` | `hunyuan3d-vae-v2-0-turbo/config.yaml`, `hunyuan3d-vae-v2-0-turbo/model.fp16.safetensors` (FlashVDM) | ~0.41 GB |
+| `.cache/u2net/` | `u2net.onnx` (`rembg` background removal) | ~176 MB |
+
+Duplicate `.ckpt` weights (~4.93 GB) are intentionally omitted because `use_safetensors=True` reads only `.safetensors`, keeping the full cache safely under GitHub Actions' **10 GB** repository cache limit.
 
 ---
 
-## Quick Setup (One-Time)
+## Quick Setup (Optional Secrets)
 
-1. Accept the gated model license at `https://huggingface.co/stabilityai/stable-fast-3d`.
-2. Add GitHub Secrets under **Settings → Secrets and variables → Actions**:
-   - **`HF_TOKEN`**: Hugging Face Read token (for SF3D weights).
-   - **`VAULT_TOKEN`**: Fine-grained GitHub token scoped to `wb-in/Open_Asset` (`Contents: Read and write`).
-3. To pre-warm the CPU cache: open **Actions → Local CPU 3D (SF3D) → Run workflow**, enable **`cache_only`**, and run once.
+`tencent/Hunyuan3D-2mv` and `tencent/Hunyuan3D-2` are **public and ungated**, so no license gate or token is required to download weights. You may optionally add under **Settings → Secrets and variables → Actions**:
+- **`HF_TOKEN`**: Hugging Face Read token (optional, avoids rate limits).
+- **`VAULT_TOKEN`**: Fine-grained GitHub token scoped to `wb-in/Open_Asset` (`Contents: Read and write`).
 
 > **Copyright:** Pipeline engineering & assets archived in `wb-in/Open_Asset` are **© 2026 Tamal Mitra — All Rights Reserved**.
 
 ## Generation limit
-Each run can build up to **6 new models**. A larger run stops with a `BLOCKED` message.
-For better depth, use a 3/4 view of your subject and turn `crop_sheet_front` off.
+Each run can build up to **6 new models**. A larger run stops with a `BLOCKED` message via `guard.py`.
 
 ## Best input images
 See [docs/INPUT_GUIDE.md](docs/INPUT_GUIDE.md) before adding an image.

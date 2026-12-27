@@ -1,0 +1,23 @@
+# CPU-only Hunyuan3D-2mv-Turbo dependencies
+# torch & torchvision are installed separately from the PyTorch CPU wheel index
+# Hunyuan3D-2 (hy3dgen) is installed from .hunyuan3d_src with --no-deps to avoid pulling GUI/demo deps
+numpy>=1.26.4,<2.0.0
+einops>=0.7.0
+diffusers>=0.31.0
+transformers>=4.48.0,<5.0.0
+accelerate>=1.0.0
+omegaconf>=2.3.0
+pyyaml>=6.0.1
+tqdm>=4.66.3
+opencv-python-headless>=4.9.0,<4.11.0
+trimesh>=4.4.1
+scikit-image>=0.22.0
+scipy>=1.11.4
+pymeshlab>=2023.12.post1
+pygltflib>=1.16.0
+xatlas>=0.0.9
+huggingface-hub>=0.26.0
+safetensors>=0.4.5
+rembg[cpu]>=2.0.57
+onnxruntime>=1.17.0
+Pillow>=10.0.0

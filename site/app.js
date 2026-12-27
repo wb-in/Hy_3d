@@ -60,7 +60,6 @@
 
   function badgeClass(engine) {
     const e = (engine || "").toLowerCase();
-    if (e === "sf3d") return "badge sf3d";
     if (e === "hunyuan3d") return "badge hunyuan3d";
     if (e === "local") return "badge local";
     return "badge";
@@ -149,7 +148,7 @@
       const matchesFilter =
         activeFilter === "all" ||
         (activeFilter === "Other"
-          ? m.engine !== "TripoSR" && m.engine !== "SF3D"
+          ? m.engine !== "TripoSR" && m.engine !== "Hunyuan3D"
           : m.engine === activeFilter);
       const matchesQuery =
         !q ||
