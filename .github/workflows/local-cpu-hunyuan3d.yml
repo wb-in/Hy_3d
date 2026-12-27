@@ -14,10 +14,10 @@ on:
           - "3"
           - "4"
       models_per_vm:
-        description: "Models per VM per wave (4 = safer under 90m limit; 6 = larger wave)"
+        description: "Models per VM per wave (6 = ~10 min on fast BF16 CPU; 4 = safer on mixed CPUs)"
         required: false
         type: choice
-        default: "4"
+        default: "6"
         options:
           - "1"
           - "2"
@@ -29,7 +29,12 @@ on:
         description: "Maximum chained waves before pausing (stops early when input/ is done)"
         required: false
         type: string
-        default: "10"
+        default: "20"
+      require_bf16:
+        description: "FAST LANE: skip slow non-BF16 CPUs (EPYC 7763 = 29m/step!) and reroll next wave (~1.6m/model on BF16)"
+        required: false
+        type: boolean
+        default: true
       num_inference_steps:
         description: "Flow-matching steps (5 = recommended Turbo speed, 8-12 = extra detail)"
         required: false
@@ -61,7 +66,7 @@ on:
         type: string
         default: "42"
       dtype:
-        description: "CPU compute dtype (bfloat16 = ~5 GB RAM & safe CPU ops, float16 = compact, float32 = heaviest)"
+        description: "CPU compute dtype (bfloat16 = ~1.6m/model on BF16 CPUs)"
         required: false
         type: choice
         default: "bfloat16"
@@ -100,12 +105,17 @@ on:
         type: boolean
         default: false
       auto_resume:
-        description: "Auto-chain next wave / retry remaining models until input/ is complete (stops on 0 progress)"
+        description: "Auto-chain next wave until input/ is complete (rerolls slow non-BF16 CPUs)"
         required: false
         type: boolean
         default: true
       resume_attempt:
         description: "Internal wave counter (leave at 0)"
+        required: false
+        type: string
+        default: "0"
+      cpu_rerolls:
+        description: "Internal consecutive all-slow-CPU reroll counter (leave at 0)"
         required: false
         type: string
         default: "0"
@@ -150,7 +160,7 @@ jobs:
           FORCE_REBUILD: ${{ inputs.force_rebuild }}
           CACHE_ONLY: ${{ inputs.cache_only }}
           RAW_MAX_PARALLEL: ${{ inputs.max_parallel || '4' }}
-          RAW_MODELS_PER_VM: ${{ inputs.models_per_vm || '4' }}
+          RAW_MODELS_PER_VM: ${{ inputs.models_per_vm || '6' }}
           CUR_ATTEMPT: ${{ inputs.resume_attempt || '0' }}
         run: |
           python3 - <<'PY'
@@ -171,7 +181,7 @@ jobs:
               return max(lo, min(hi, v))
 
           max_par = clamp_int(os.environ.get("RAW_MAX_PARALLEL", "4"), 4, 1, 4)
-          per_vm = clamp_int(os.environ.get("RAW_MODELS_PER_VM", "4"), 4, 1, 6)
+          per_vm = clamp_int(os.environ.get("RAW_MODELS_PER_VM", "6"), 6, 1, 6)
           wave_cap = max_par * per_vm
           wave_num = clamp_int(os.environ.get("CUR_ATTEMPT", "0"), 0, 0, 999) + 1
 
@@ -354,12 +364,34 @@ jobs:
       HF_HOME: ${{ github.workspace }}/.cache/hf_home
       U2NET_HOME: ${{ github.workspace }}/.cache/u2net
     steps:
+      - name: Fast BF16 CPU check (2s guard against 29m/step runners)
+        id: cpu_check
+        env:
+          REQUIRE_BF16: ${{ inputs.require_bf16 != false && 'true' || 'false' }}
+        run: |
+          CPU_MODEL=$(grep -m1 "model name" /proc/cpuinfo | cut -d: -f2- | xargs || echo "unknown")
+          echo "cpu_model=$CPU_MODEL" >> "$GITHUB_OUTPUT"
+          if [ "$REQUIRE_BF16" = "true" ]; then
+            if grep -qiE "avx512_bf16|amx_bf16" /proc/cpuinfo; then
+              echo "fast_cpu=true" >> "$GITHUB_OUTPUT"
+              echo "FAST CPU DETECTED ($CPU_MODEL, native BF16) — ~1.5 min/model!"
+            else
+              echo "fast_cpu=false" >> "$GITHUB_OUTPUT"
+              echo "SLOW NON-BF16 CPU ($CPU_MODEL) — exiting in 2s so next wave gets a fast BF16 runner!"
+            fi
+          else
+            echo "fast_cpu=true" >> "$GITHUB_OUTPUT"
+            echo "BF16 fast-lane disabled; running on $CPU_MODEL."
+          fi
+
       - name: Checkout repository (read-only worker)
+        if: steps.cpu_check.outputs.fast_cpu == 'true'
         uses: actions/checkout@v4
         with:
           ref: main
 
       - name: Free disk space & create 20GB swap (Anti-OOM)
+        if: steps.cpu_check.outputs.fast_cpu == 'true'
         run: |
           echo "=== Disk & Memory BEFORE ==="
           df -h "$GITHUB_WORKSPACE" / || true
@@ -381,17 +413,20 @@ jobs:
           free -h || true
 
       - name: Set up Python 3.11
+        if: steps.cpu_check.outputs.fast_cpu == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Restore cached Hunyuan3D-2 source (read-only)
+        if: steps.cpu_check.outputs.fast_cpu == 'true'
         uses: actions/cache/restore@v4
         with:
           path: .hunyuan3d_src
           key: hunyuan3d-2mv-turbo-src-v1
 
       - name: Clone Hunyuan3D-2 source (fallback if cache missing)
+        if: steps.cpu_check.outputs.fast_cpu == 'true'
         run: |
           if [ ! -d ".hunyuan3d_src/hy3dgen" ]; then
             rm -rf .hunyuan3d_src
@@ -402,13 +437,14 @@ jobs:
 
       - name: Restore cached CPU virtualenv (read-only)
         id: cache-hy3d-venv
+        if: steps.cpu_check.outputs.fast_cpu == 'true'
         uses: actions/cache/restore@v4
         with:
           path: .hunyuan3d_venv
           key: hunyuan3d-2mv-turbo-cpu-venv-v2-py311-${{ hashFiles('requirements-hunyuan3d-cpu.txt') }}
 
       - name: Build CPU virtualenv (fallback if cache missing)
-        if: steps.cache-hy3d-venv.outputs.cache-hit != 'true'
+        if: steps.cpu_check.outputs.fast_cpu == 'true' && steps.cache-hy3d-venv.outputs.cache-hit != 'true'
         run: |
           python -m venv .hunyuan3d_venv
           source .hunyuan3d_venv/bin/activate
@@ -424,6 +460,7 @@ jobs:
           python -c "import torch, torchvision; from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline; print('Verified CPU env:', torch.__version__, torchvision.__version__)"
 
       - name: Restore cached model weights & rembg u2net (read-only)
+        if: steps.cpu_check.outputs.fast_cpu == 'true'
         uses: actions/cache/restore@v4
         with:
           path: |
@@ -432,6 +469,7 @@ jobs:
           key: hunyuan3d-2mv-turbo-weights-v1
 
       - name: Isolate assigned batch images for this VM
+        if: steps.cpu_check.outputs.fast_cpu == 'true'
         env:
           SLOT_JSON: ${{ toJSON(matrix.slot) }}
         run: |
@@ -459,6 +497,7 @@ jobs:
           PY
 
       - name: Generate assigned batch with Hunyuan3D-2mv-Turbo (graceful 75m cap)
+        if: steps.cpu_check.outputs.fast_cpu == 'true'
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           INPUT_DIR: /tmp/hy3d_worker_in
@@ -504,6 +543,8 @@ jobs:
         if: always()
         env:
           SLOT_JSON: ${{ toJSON(matrix.slot) }}
+          FAST_CPU: ${{ steps.cpu_check.outputs.fast_cpu || 'true' }}
+          CPU_MODEL: ${{ steps.cpu_check.outputs.cpu_model || 'unknown' }}
         run: |
           python3 - <<'PY'
           import json
@@ -512,6 +553,8 @@ jobs:
           from pathlib import Path
 
           slot = json.loads(os.environ["SLOT_JSON"])
+          fast_cpu = os.environ.get("FAST_CPU", "true") == "true"
+          cpu_model = os.environ.get("CPU_MODEL", "").strip()
           out_dir = Path("/tmp/hy3d_worker_out")
           out_dir.mkdir(parents=True, exist_ok=True)
           for tmp in list(out_dir.glob("*.glb.tmp")) + list(out_dir.glob(".*.glb.tmp")):
@@ -523,7 +566,7 @@ jobs:
               glb = out_dir / f"{stem}_hunyuan.glb"
               ok = False
               sz = 0
-              if glb.is_file():
+              if fast_cpu and glb.is_file():
                   sz = glb.stat().st_size
                   if sz >= 20:
                       with glb.open("rb") as f:
@@ -538,11 +581,24 @@ jobs:
               if ok:
                   valid_count += 1
               results.append({"file": fname, "stem": stem, "glb": glb.name, "valid": ok, "sizeBytes": sz})
-              print(f"[slot-guard] {fname} -> valid={ok} ({sz} bytes)", flush=True)
+              if fast_cpu:
+                  print(f"[slot-guard] {fname} -> valid={ok} ({sz} bytes)", flush=True)
 
-          report = {"slot": slot["slot"], "artifact": slot["artifact"], "validCount": valid_count, "total": len(results), "items": results}
+          report = {
+              "slot": slot["slot"],
+              "artifact": slot["artifact"],
+              "fastCpu": fast_cpu,
+              "skippedSlowCpu": (not fast_cpu),
+              "cpuModel": cpu_model,
+              "validCount": valid_count,
+              "total": len(results),
+              "items": results,
+          }
           (out_dir / "worker_result.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-          print(f"[slot-guard] Slot #{slot['slot']} summary: {valid_count}/{len(results)} valid GLB(s).", flush=True)
+          if not fast_cpu:
+              print(f"[slot-guard] Slot #{slot['slot']} skipped slow non-BF16 CPU ({cpu_model}); returning {len(results)} model(s) to next fast wave.", flush=True)
+          else:
+              print(f"[slot-guard] Slot #{slot['slot']} summary: {valid_count}/{len(results)} valid GLB(s) on {cpu_model}.", flush=True)
           PY
 
       - name: Upload unique slot artifact (conflict-free)
@@ -609,10 +665,21 @@ jobs:
 
           completed = []
           failed = []
+          slow_skipped_slots = 0
           total_planned = 0
 
           for slot in slots:
               art_dir = art_root / slot["artifact"]
+              rep_path = art_dir / "worker_result.json"
+              rep = {}
+              if rep_path.is_file():
+                  try:
+                      rep = json.loads(rep_path.read_text(encoding="utf-8"))
+                  except Exception:
+                      rep = {}
+              if rep.get("skippedSlowCpu"):
+                  slow_skipped_slots += 1
+                  print(f"[collect] Slot #{slot['slot']} skipped slow non-BF16 CPU ({rep.get('cpuModel', 'unknown')}) -> will reroll next wave.", flush=True)
               for fname, stem in zip(slot["files"], slot["stems"]):
                   total_planned += 1
                   glb_name = f"{stem}_hunyuan.glb"
@@ -625,19 +692,26 @@ jobs:
                       completed.append(glb_name)
                       print(f"[collect] Saved verified {dest} ({dest.stat().st_size / (1024 * 1024):.2f} MB)", flush=True)
                   else:
-                      failed.append({"input": fname, "slot": slot["slot"], "artifact": slot["artifact"]})
-                      print(f"[collect] MISSING/FAILED {fname} (slot #{slot['slot']})", flush=True)
+                      failed.append({
+                          "input": fname,
+                          "slot": slot["slot"],
+                          "artifact": slot["artifact"],
+                          "skippedSlowCpu": bool(rep.get("skippedSlowCpu")),
+                      })
+                      if not rep.get("skippedSlowCpu"):
+                          print(f"[collect] MISSING/FAILED {fname} (slot #{slot['slot']})", flush=True)
 
           state_dir = Path(".cache/hy3dgen")
           state_dir.mkdir(parents=True, exist_ok=True)
           state = {
               "completed": completed,
               "failed": failed,
+              "slowSkippedSlots": slow_skipped_slots,
               "totalPlanned": total_planned,
               "madeProgress": len(completed) > 0,
           }
           (state_dir / "resume_state.json").write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
-          print(f"[collect] Wave summary: {len(completed)} saved, {len(failed)} failed out of {total_planned} planned.", flush=True)
+          print(f"[collect] Wave summary: {len(completed)} saved, {len(failed)} remaining ({slow_skipped_slots} slow-CPU reroll slot(s)) out of {total_planned} planned.", flush=True)
           PY
 
       - name: Commit verified GLBs & sync models.json (no git conflicts)
@@ -732,9 +806,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CUR_ATTEMPT: ${{ inputs.resume_attempt || '0' }}
+          CUR_REROLLS: ${{ inputs.cpu_rerolls || '0' }}
           IN_MAX_PARALLEL: ${{ inputs.max_parallel || '4' }}
-          IN_MODELS_PER_VM: ${{ inputs.models_per_vm || '4' }}
-          IN_MAX_WAVES: ${{ inputs.max_waves || '10' }}
+          IN_MODELS_PER_VM: ${{ inputs.models_per_vm || '6' }}
+          IN_MAX_WAVES: ${{ inputs.max_waves || '20' }}
+          IN_REQUIRE_BF16: ${{ inputs.require_bf16 }}
           IN_STEPS: ${{ inputs.num_inference_steps || '5' }}
           IN_OCTREE: ${{ inputs.octree_resolution || '256' }}
           IN_CHUNKS: ${{ inputs.num_chunks || '8000' }}
@@ -760,12 +836,14 @@ jobs:
 
           state = json.loads(state_path.read_text(encoding="utf-8"))
           made_progress = bool(state.get("madeProgress"))
+          slow_skipped_slots = int(state.get("slowSkippedSlots") or 0)
           attempt = int(str(os.environ.get("CUR_ATTEMPT") or "0").strip() or "0")
+          rerolls = int(str(os.environ.get("CUR_REROLLS") or "0").strip() or "0")
           try:
-              max_waves = int(str(os.environ.get("IN_MAX_WAVES") or "10").strip() or "10")
+              max_waves = int(str(os.environ.get("IN_MAX_WAVES") or "20").strip() or "20")
           except ValueError:
-              max_waves = 10
-          max_waves = max(1, min(30, max_waves))
+              max_waves = 20
+          max_waves = max(1, min(40, max_waves))
 
           def valid_glb(p: Path) -> bool:
               if not p.is_file():
@@ -788,13 +866,20 @@ jobs:
               if p.is_file() and p.suffix.lower() in exts and not valid_glb(dl / f"{p.stem}_hunyuan.glb")
           ] if inp.exists() else []
 
-          print(f"[auto-chain] madeProgress={made_progress}, remaining={len(remaining)}, wave_counter={attempt}/{max_waves}")
+          print(f"[auto-chain] madeProgress={made_progress}, slowSkippedSlots={slow_skipped_slots}, remaining={len(remaining)}, wave={attempt + 1}/{max_waves}, zeroProgressRerolls={rerolls}/6")
           if not remaining:
               print("[auto-chain] ALL input/ models are complete & saved in download/! Done!")
               raise SystemExit(0)
-          if not made_progress:
-              print("[auto-chain] Zero new models completed this wave — stopping to avoid infinite retry loop.")
+
+          if made_progress:
+              next_rerolls = "0"
+          elif slow_skipped_slots > 0 and rerolls < 6:
+              next_rerolls = str(rerolls + 1)
+              print(f"[auto-chain] All VMs happened to draw slow non-BF16 CPUs — fast reroll #{next_rerolls}/6!")
+          else:
+              print("[auto-chain] Stopping: zero real progress (or reached 6 consecutive all-slow-CPU rerolls).")
               raise SystemExit(0)
+
           if attempt + 1 >= max_waves:
               print(f"[auto-chain] Reached max_waves ({max_waves}). Remaining {len(remaining)} image(s) kept safely in input/.")
               raise SystemExit(0)
@@ -806,6 +891,7 @@ jobs:
               "-f", f"max_parallel={os.environ['IN_MAX_PARALLEL']}",
               "-f", f"models_per_vm={os.environ['IN_MODELS_PER_VM']}",
               "-f", f"max_waves={max_waves}",
+              "-f", f"require_bf16={os.environ.get('IN_REQUIRE_BF16') != 'false' and 'true' or 'false'}",
               "-f", f"num_inference_steps={os.environ['IN_STEPS']}",
               "-f", f"octree_resolution={os.environ['IN_OCTREE']}",
               "-f", f"num_chunks={os.environ['IN_CHUNKS']}",
@@ -820,7 +906,8 @@ jobs:
               "-f", "cache_only=false",
               "-f", "auto_resume=true",
               "-f", f"resume_attempt={next_attempt}",
+              "-f", f"cpu_rerolls={next_rerolls}",
           ]
-          print(f"[auto-chain] Queuing Wave #{attempt + 2} for remaining {len(remaining)} model(s) (next: {remaining[:6]}...)")
+          print(f"[auto-chain] Queuing Wave #{attempt + 2} for remaining {len(remaining)} model(s)...")
           subprocess.run(cmd, check=True)
           PY
