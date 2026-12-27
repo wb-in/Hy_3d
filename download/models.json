@@ -1066,6 +1066,34 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/160_land_mine_disc_hunyuan.glb"
     },
     {
+      "id": "164_general_merchant_house_hunyuan.glb",
+      "filename": "164_general_merchant_house_hunyuan.glb",
+      "name": "164_general_merchant_house",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 9056876,
+      "updatedAt": null,
+      "modelUrl": "download/164_general_merchant_house_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/164_general_merchant_house_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/164_general_merchant_house_hunyuan.glb",
+      "thumbUrl": "input/164_general_merchant_house.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/164_general_merchant_house.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/164_general_merchant_house_hunyuan.glb"
+    },
+    {
+      "id": "168_wooden_supply_crate_hunyuan.glb",
+      "filename": "168_wooden_supply_crate_hunyuan.glb",
+      "name": "168_wooden_supply_crate",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 12775304,
+      "updatedAt": null,
+      "modelUrl": "download/168_wooden_supply_crate_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/168_wooden_supply_crate_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/168_wooden_supply_crate_hunyuan.glb",
+      "thumbUrl": "input/168_wooden_supply_crate.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/168_wooden_supply_crate.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/168_wooden_supply_crate_hunyuan.glb"
+    },
+    {
       "id": "16_grizzly_bear_hunyuan.glb",
       "filename": "16_grizzly_bear_hunyuan.glb",
       "name": "16_grizzly_bear",
@@ -1080,6 +1108,34 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/16_grizzly_bear_hunyuan.glb"
     },
     {
+      "id": "172_village_banner_teal_hunyuan.glb",
+      "filename": "172_village_banner_teal_hunyuan.glb",
+      "name": "172_village_banner_teal",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 889228,
+      "updatedAt": null,
+      "modelUrl": "download/172_village_banner_teal_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/172_village_banner_teal_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/172_village_banner_teal_hunyuan.glb",
+      "thumbUrl": "input/172_village_banner_teal.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/172_village_banner_teal.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/172_village_banner_teal_hunyuan.glb"
+    },
+    {
+      "id": "176_tavern_wooden_mug_hunyuan.glb",
+      "filename": "176_tavern_wooden_mug_hunyuan.glb",
+      "name": "176_tavern_wooden_mug",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 13845440,
+      "updatedAt": null,
+      "modelUrl": "download/176_tavern_wooden_mug_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/176_tavern_wooden_mug_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/176_tavern_wooden_mug_hunyuan.glb",
+      "thumbUrl": "input/176_tavern_wooden_mug.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/176_tavern_wooden_mug.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/176_tavern_wooden_mug_hunyuan.glb"
+    },
+    {
       "id": "17_armored_warhorse_hunyuan.glb",
       "filename": "17_armored_warhorse_hunyuan.glb",
       "name": "17_armored_warhorse",
@@ -1092,6 +1148,34 @@
       "thumbUrl": "input/17_armored_warhorse.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/17_armored_warhorse.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/17_armored_warhorse_hunyuan.glb"
+    },
+    {
+      "id": "180_ruin_fallen_column_steps_hunyuan.glb",
+      "filename": "180_ruin_fallen_column_steps_hunyuan.glb",
+      "name": "180_ruin_fallen_column_steps",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 5694788,
+      "updatedAt": null,
+      "modelUrl": "download/180_ruin_fallen_column_steps_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/180_ruin_fallen_column_steps_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/180_ruin_fallen_column_steps_hunyuan.glb",
+      "thumbUrl": "input/180_ruin_fallen_column_steps.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/180_ruin_fallen_column_steps.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/180_ruin_fallen_column_steps_hunyuan.glb"
+    },
+    {
+      "id": "184_healing_waypoint_pillar_hunyuan.glb",
+      "filename": "184_healing_waypoint_pillar_hunyuan.glb",
+      "name": "184_healing_waypoint_pillar",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7037000,
+      "updatedAt": null,
+      "modelUrl": "download/184_healing_waypoint_pillar_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/184_healing_waypoint_pillar_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/184_healing_waypoint_pillar_hunyuan.glb",
+      "thumbUrl": "input/184_healing_waypoint_pillar.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/184_healing_waypoint_pillar.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/184_healing_waypoint_pillar_hunyuan.glb"
     },
     {
       "id": "18_desert_camel_hunyuan.glb",
