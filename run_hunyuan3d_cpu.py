@@ -26,6 +26,7 @@ import os
 import subprocess
 import tempfile
 import resource
+import struct
 import faulthandler
 import sys
 import time
@@ -553,6 +554,51 @@ def pre_remove_bg_isolated(views: dict[str, Image.Image], u2net_home: Path, labe
         return result
 
 
+
+def is_valid_glb(path: Path) -> bool:
+    """Verify binary glTF 2.0 header and exact declared file length."""
+    try:
+        if not path.is_file():
+            return False
+        actual_len = path.stat().st_size
+        if actual_len < 20:
+            return False
+        with path.open("rb") as f:
+            hdr = f.read(12)
+        if len(hdr) != 12:
+            return False
+        magic, version, declared_len = struct.unpack("<4sII", hdr)
+        return magic == b"glTF" and version == 2 and declared_len == actual_len
+    except Exception:
+        return False
+
+
+def export_glb_atomic(mesh, out_path: Path) -> None:
+    """Write GLB to a hidden temp file, validate glTF 2.0 header, then atomically replace out_path."""
+    tmp_path = out_path.parent / f".{out_path.name}.tmp"
+    try:
+        mesh.export(str(tmp_path), file_type="glb")
+        if not is_valid_glb(tmp_path):
+            raise RuntimeError(f"Exported GLB failed binary glTF 2.0 integrity check: {tmp_path}")
+        os.replace(str(tmp_path), str(out_path))
+    finally:
+        if tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+
+
+def write_resume_state(state_path: Path, state: dict) -> None:
+    """Atomically persist per-model progress so failed/cancelled runs can safely resume."""
+    state["updatedAt"] = datetime.now(tz=timezone.utc).isoformat()
+    state["madeProgress"] = len(state.get("completed", [])) > 0
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = state_path.parent / f".{state_path.name}.tmp"
+    tmp_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    os.replace(str(tmp_path), str(state_path))
+
+
 def main() -> int:
     input_dir = Path(os.environ.get("INPUT_DIR", "input"))
     output_dir = Path(os.environ.get("OUTPUT_DIR", "download"))
@@ -604,14 +650,40 @@ def main() -> int:
         print(f"No supported images found in {input_dir}/.")
         return 0
 
-    pending: list[tuple[Path, Path]] = []
     output_dir.mkdir(parents=True, exist_ok=True)
+    for stale_tmp in output_dir.glob("*.glb.tmp"):
+        try:
+            stale_tmp.unlink()
+        except OSError:
+            pass
+    for stale_hidden_tmp in output_dir.glob(".*.glb.tmp"):
+        try:
+            stale_hidden_tmp.unlink()
+        except OSError:
+            pass
+
+    resume_state_path = models_root / "resume_state.json"
+    skipped_names: list[str] = []
+    pending: list[tuple[Path, Path]] = []
     for img_path in images:
         out_path = output_dir / f"{img_path.stem}_hunyuan.glb"
         if out_path.exists() and not force_rebuild:
-            print(f"[skip] {out_path} already exists (set force_rebuild=true to regenerate).")
-            continue
+            if is_valid_glb(out_path):
+                print(f"[skip] {out_path} already exists and is valid GLB (set force_rebuild=true to regenerate).", flush=True)
+                skipped_names.append(out_path.name)
+                continue
+            print(f"[repair] Removing corrupt/incomplete GLB before regenerating: {out_path}", flush=True)
+            out_path.unlink(missing_ok=True)
         pending.append((img_path, out_path))
+
+    resume_state: dict = {
+        "completed": [],
+        "skipped": skipped_names,
+        "failed": [],
+        "pending": [p[0].name for p in pending],
+        "madeProgress": False,
+    }
+    write_resume_state(resume_state_path, resume_state)
 
     if not pending:
         print("All input images already have corresponding *_hunyuan.glb outputs.")
@@ -701,15 +773,29 @@ def main() -> int:
             if mesh is None or len(mesh.faces) == 0:
                 raise RuntimeError("Pipeline returned an empty 3D mesh.")
             mesh = refine_geometry(mesh, max_faces=max_faces)
-            mesh.export(str(out_path))
+            export_glb_atomic(mesh, out_path)
             size_mb = out_path.stat().st_size / (1024 * 1024)
+            resume_state["completed"].append({
+                "input": img_path.name,
+                "output": out_path.name,
+                "verts": int(len(mesh.vertices)),
+                "faces": int(len(mesh.faces)),
+                "sizeBytes": int(out_path.stat().st_size),
+                "seconds": round(time.time() - t0, 1),
+            })
+            if img_path.name in resume_state["pending"]:
+                resume_state["pending"].remove(img_path.name)
+            write_resume_state(resume_state_path, resume_state)
             print(
                 f"  SUCCESS: {out_path.name} ({len(mesh.vertices)} verts, {len(mesh.faces)} faces, "
-                f"{size_mb:.2f} MB) in {time.time() - t0:.1f}s (peak RSS: {rss_gb():.2f} GB)"
+                f"{size_mb:.2f} MB) in {time.time() - t0:.1f}s (peak RSS: {rss_gb():.2f} GB)",
+                flush=True,
             )
         except Exception as exc:
             failures += 1
-            print(f"::error title=Hunyuan3D-2mv-Turbo failed on {img_path.name}::{exc}")
+            resume_state["failed"].append({"input": img_path.name, "error": str(exc)[:300]})
+            write_resume_state(resume_state_path, resume_state)
+            print(f"::error title=Hunyuan3D-2mv-Turbo failed on {img_path.name}::{exc}", flush=True)
             traceback.print_exc()
 
     if failures:
