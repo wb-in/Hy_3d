@@ -8,6 +8,20 @@ When generation finishes, **`Vault Sync & 24h Cleanup`** runs automatically (whe
 
 ---
 
+## Quick vs. Detailed Input Reference
+
+| Mode | Example | Approx. CPU Time | Quality Tradeoff | Settings |
+|---|---|---|---|---|
+| **Quick (Single 3/4 Image)** | [`docs/dragon_single_demo.png`](docs/dragon_single_demo.png) | **~3–5 min** | Fast & lighter on RAM; guesses hidden back/far side | `crop_sheet_views=false`, `steps=5`, `octree=256` |
+| **Balanced (2-View Strip)** | Side-by-side `FRONT \| BACK` | **~4–6 min** | True front + back; sides inferred | `crop_sheet_views=true`, `steps=5`, `octree=256` |
+| **Detailed (4×2 Turnaround)** | [`docs/turnaround_demo.png`](docs/turnaround_demo.png) | **~4–11 min** *(varies with runner load)* | Highest multi-view accuracy (no guessing) | `crop_sheet_views=true`, `steps=5–12`, `octree=256–320` |
+
+> **First verified asset in `download/`:** `scout_mech_mv_sheet_hunyuan.glb` (**186,640 verts / 373,284 faces, 6.41 MB**).
+> See [`docs/INPUT_GUIDE.md`](docs/INPUT_GUIDE.md) for spacing rules (leave white margin below feet — top-row splitter trims the bottom 14%!).
+
+### Example: Quick Single 3/4 Reference
+![Dragon 3/4 Reference Demo](docs/dragon_single_demo.png)
+
 ## Multi-View Support (True 4-View Shape Fusion)
 
 You can upload:
