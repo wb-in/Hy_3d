@@ -394,6 +394,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/28_steel_halberd_hunyuan.glb"
     },
     {
+      "id": "29_elven_recurve_bow_hunyuan.glb",
+      "filename": "29_elven_recurve_bow_hunyuan.glb",
+      "name": "29_elven_recurve_bow",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 999784,
+      "updatedAt": null,
+      "modelUrl": "download/29_elven_recurve_bow_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/29_elven_recurve_bow_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/29_elven_recurve_bow_hunyuan.glb",
+      "thumbUrl": "input/29_elven_recurve_bow.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/29_elven_recurve_bow.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/29_elven_recurve_bow_hunyuan.glb"
+    },
+    {
       "id": "30_leather_arrow_quiver_hunyuan.glb",
       "filename": "30_leather_arrow_quiver_hunyuan.glb",
       "name": "30_leather_arrow_quiver",
@@ -406,6 +420,20 @@
       "thumbUrl": "input/30_leather_arrow_quiver.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/30_leather_arrow_quiver.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/30_leather_arrow_quiver_hunyuan.glb"
+    },
+    {
+      "id": "31_rune_spellbook_hunyuan.glb",
+      "filename": "31_rune_spellbook_hunyuan.glb",
+      "name": "31_rune_spellbook",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 5775140,
+      "updatedAt": null,
+      "modelUrl": "download/31_rune_spellbook_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/31_rune_spellbook_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/31_rune_spellbook_hunyuan.glb",
+      "thumbUrl": "input/31_rune_spellbook.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/31_rune_spellbook.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/31_rune_spellbook_hunyuan.glb"
     },
     {
       "id": "34_blue_mana_flask_hunyuan.glb",
@@ -422,6 +450,34 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/34_blue_mana_flask_hunyuan.glb"
     },
     {
+      "id": "35_royal_gold_crown_hunyuan.glb",
+      "filename": "35_royal_gold_crown_hunyuan.glb",
+      "name": "35_royal_gold_crown",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7812980,
+      "updatedAt": null,
+      "modelUrl": "download/35_royal_gold_crown_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/35_royal_gold_crown_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/35_royal_gold_crown_hunyuan.glb",
+      "thumbUrl": "input/35_royal_gold_crown.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/35_royal_gold_crown.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/35_royal_gold_crown_hunyuan.glb"
+    },
+    {
+      "id": "36_gold_coin_sack_hunyuan.glb",
+      "filename": "36_gold_coin_sack_hunyuan.glb",
+      "name": "36_gold_coin_sack",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 10577624,
+      "updatedAt": null,
+      "modelUrl": "download/36_gold_coin_sack_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/36_gold_coin_sack_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/36_gold_coin_sack_hunyuan.glb",
+      "thumbUrl": "input/36_gold_coin_sack.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/36_gold_coin_sack.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/36_gold_coin_sack_hunyuan.glb"
+    },
+    {
       "id": "38_healing_shrine_statue_hunyuan.glb",
       "filename": "38_healing_shrine_statue_hunyuan.glb",
       "name": "38_healing_shrine_statue",
@@ -434,6 +490,20 @@
       "thumbUrl": "input/38_healing_shrine_statue.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/38_healing_shrine_statue.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/38_healing_shrine_statue_hunyuan.glb"
+    },
+    {
+      "id": "40_iron_fire_brazier_hunyuan.glb",
+      "filename": "40_iron_fire_brazier_hunyuan.glb",
+      "name": "40_iron_fire_brazier",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 6970040,
+      "updatedAt": null,
+      "modelUrl": "download/40_iron_fire_brazier_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/40_iron_fire_brazier_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/40_iron_fire_brazier_hunyuan.glb",
+      "thumbUrl": "input/40_iron_fire_brazier.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/40_iron_fire_brazier.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/40_iron_fire_brazier_hunyuan.glb"
     },
     {
       "id": "dragon_single_demo_hunyuan.glb",
