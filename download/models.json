@@ -1,1 +1,19 @@
-{"repoUrl":"https://github.com/wb-in/Hy_3d","models":[]}
+{
+  "repoUrl": "https://github.com/wb-in/Hy_3d",
+  "models": [
+    {
+      "id": "scout_mech_mv_sheet_hunyuan.glb",
+      "filename": "scout_mech_mv_sheet_hunyuan.glb",
+      "name": "scout_mech_mv_sheet",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 6719876,
+      "updatedAt": null,
+      "modelUrl": "download/scout_mech_mv_sheet_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/scout_mech_mv_sheet_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/scout_mech_mv_sheet_hunyuan.glb",
+      "thumbUrl": "input/scout_mech_mv_sheet.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/scout_mech_mv_sheet.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/scout_mech_mv_sheet_hunyuan.glb"
+    }
+  ]
+}
