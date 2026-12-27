@@ -3,6 +3,16 @@ name: Local CPU 3D (Hunyuan3D-2mv-Turbo)
 on:
   workflow_dispatch:
     inputs:
+      max_parallel:
+        description: "Parallel worker VMs (1-4; auto-loads next pending input/ image as soon as a slot frees up)"
+        required: false
+        type: choice
+        default: "4"
+        options:
+          - "1"
+          - "2"
+          - "3"
+          - "4"
       num_inference_steps:
         description: "Flow-matching steps (5 = recommended Turbo speed, 8-12 = extra detail)"
         required: false
@@ -92,13 +102,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  hunyuan3d-2mv-turbo-cpu:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    env:
-      HY3DGEN_MODELS: ${{ github.workspace }}/.cache/hy3dgen
-      HF_HOME: ${{ github.workspace }}/.cache/hf_home
-      U2NET_HOME: ${{ github.workspace }}/.cache/u2net
+    timeout-minutes: 10
+    outputs:
+      has_pending: ${{ steps.planner.outputs.has_pending }}
+      pending_count: ${{ steps.planner.outputs.pending_count }}
+      max_parallel: ${{ steps.planner.outputs.max_parallel }}
+      matrix_json: ${{ steps.planner.outputs.matrix_json }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -111,33 +122,108 @@ jobs:
           FORCE_REBUILD: ${{ inputs.force_rebuild }}
         run: python3 guard.py
 
+      - name: Build dynamic parallel work queue from input/
+        id: planner
+        env:
+          FORCE_REBUILD: ${{ inputs.force_rebuild }}
+          CACHE_ONLY: ${{ inputs.cache_only }}
+          RAW_MAX_PARALLEL: ${{ inputs.max_parallel || '4' }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import struct
+          from pathlib import Path
+
+          EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+          force = os.environ.get("FORCE_REBUILD", "false").lower() == "true"
+          cache_only = os.environ.get("CACHE_ONLY", "false").lower() == "true"
+          raw_par = str(os.environ.get("RAW_MAX_PARALLEL", "4")).strip()
+          try:
+              max_par = int(raw_par)
+          except ValueError:
+              max_par = 4
+          max_par = max(1, min(4, max_par))
+
+          def valid_glb(p: Path) -> bool:
+              if not p.is_file():
+                  return False
+              sz = p.stat().st_size
+              if sz < 20:
+                  return False
+              with p.open("rb") as f:
+                  hdr = f.read(12)
+              if len(hdr) != 12:
+                  return False
+              magic, ver, decl = struct.unpack("<4sII", hdr)
+              return magic == b"glTF" and ver == 2 and decl == sz
+
+          inp = Path("input")
+          dl = Path("download")
+          items = []
+          skipped = []
+
+          if not cache_only and inp.exists():
+              idx = 0
+              for p in sorted(inp.iterdir()):
+                  if not p.is_file() or p.suffix.lower() not in EXTS:
+                      continue
+                  out_glb = dl / f"{p.stem}_hunyuan.glb"
+                  if not force and valid_glb(out_glb):
+                      skipped.append(p.name)
+                      continue
+                  idx += 1
+                  safe = re.sub(r"[^a-zA-Z0-9_-]+", "_", p.stem).strip("_")[:48] or "model"
+                  items.append({
+                      "idx": idx,
+                      "file": p.name,
+                      "stem": p.stem,
+                      "artifact": f"hy3d-w{idx:02d}-{safe}",
+                  })
+
+          print(f"=== Parallel Plan (max_parallel={max_par}) ===")
+          print(f"Skipped (valid GLB exists): {len(skipped)} {skipped}")
+          print(f"Pending to generate       : {len(items)} {[it['file'] for it in items]}")
+
+          gh_out = os.environ.get("GITHUB_OUTPUT")
+          if gh_out:
+              with open(gh_out, "a", encoding="utf-8") as fh:
+                  fh.write(f"has_pending={'true' if items else 'false'}\n")
+                  fh.write(f"pending_count={len(items)}\n")
+                  fh.write(f"max_parallel={max_par}\n")
+                  fh.write(f"matrix_json={json.dumps(items, separators=(',', ':'))}\n")
+          PY
+
+  cache-warmup:
+    needs: plan
+    if: inputs.cache_only == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      HY3DGEN_MODELS: ${{ github.workspace }}/.cache/hy3dgen
+      HF_HOME: ${{ github.workspace }}/.cache/hf_home
+      U2NET_HOME: ${{ github.workspace }}/.cache/u2net
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
       - name: Free disk space & create 20GB swap (Anti-OOM)
         run: |
-          echo "=== Disk & Memory BEFORE ==="
-          df -h "$GITHUB_WORKSPACE" / || true
-          free -h || true
-          echo "Freeing unused runner toolchains (.NET, GHC, Android SDK, Boost)..."
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/lib/android /usr/local/share/boost || true
-          echo "Replacing default swap with up to 20GB swapfile on freed SSD..."
           sudo swapoff -a || true
           sudo rm -f /mnt/swapfile /swapfile || true
           AVAIL_GB=$(df -BG --output=avail / | tail -n 1 | tr -dc '0-9')
-          echo "Root available after cleanup: ${AVAIL_GB} GB"
           SWAP_GB=20
-          if [ "$AVAIL_GB" -lt 32 ]; then
-            SWAP_GB=$((AVAIL_GB - 12))
-          fi
+          if [ "$AVAIL_GB" -lt 32 ]; then SWAP_GB=$((AVAIL_GB - 12)); fi
           if [ "$SWAP_GB" -ge 8 ]; then
             sudo fallocate -l "${SWAP_GB}G" /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=$((SWAP_GB * 1024)) status=none
             sudo chmod 600 /swapfile
             sudo mkswap /swapfile
             sudo swapon /swapfile
-          else
-            echo "WARNING: Only ${AVAIL_GB} GB available on /; skipping oversized swapfile."
           fi
-          echo "=== Disk & Memory AFTER ==="
-          df -h "$GITHUB_WORKSPACE" / || true
-          free -h || true
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -155,8 +241,6 @@ jobs:
           if [ ! -d ".hunyuan3d_src/hy3dgen" ]; then
             rm -rf .hunyuan3d_src
             git clone --depth 1 https://github.com/Tencent-Hunyuan/Hunyuan3D-2.git .hunyuan3d_src
-          else
-            echo "Using cached .hunyuan3d_src"
           fi
 
       - name: Cache Hunyuan3D-2mv-Turbo CPU virtualenv
@@ -190,9 +274,149 @@ jobs:
             .cache/u2net
           key: hunyuan3d-2mv-turbo-weights-v1
 
-      - name: Cache check / Run Hunyuan3D-2mv-Turbo on CPU
+      - name: Verify & populate full Hunyuan3D-2mv-Turbo cache
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          CACHE_ONLY: "true"
+          PYTHONUNBUFFERED: "1"
+          KMP_DUPLICATE_LIB_OK: "TRUE"
+        run: |
+          source .hunyuan3d_venv/bin/activate
+          python -u run_hunyuan3d_cpu.py
+          du -sh .hunyuan3d_src .hunyuan3d_venv .cache/hy3dgen .cache/u2net 2>/dev/null || true
+
+      - name: Upload cache manifest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hunyuan3d-2mv-turbo-cache-manifest
+          path: .cache/hy3dgen/cache_manifest.json
+          if-no-files-found: warn
+
+  generate:
+    name: "Worker #${{ matrix.item.idx }}: ${{ matrix.item.stem }}"
+    needs: plan
+    if: inputs.cache_only != true && needs.plan.outputs.has_pending == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.max_parallel) }}
+      matrix:
+        item: ${{ fromJSON(needs.plan.outputs.matrix_json) }}
+    env:
+      HY3DGEN_MODELS: ${{ github.workspace }}/.cache/hy3dgen
+      HF_HOME: ${{ github.workspace }}/.cache/hf_home
+      U2NET_HOME: ${{ github.workspace }}/.cache/u2net
+    steps:
+      - name: Checkout repository (read-only worker)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Free disk space & create 20GB swap (Anti-OOM)
+        run: |
+          echo "=== Disk & Memory BEFORE ==="
+          df -h "$GITHUB_WORKSPACE" / || true
+          free -h || true
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/lib/android /usr/local/share/boost || true
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile /swapfile || true
+          AVAIL_GB=$(df -BG --output=avail / | tail -n 1 | tr -dc '0-9')
+          SWAP_GB=20
+          if [ "$AVAIL_GB" -lt 32 ]; then SWAP_GB=$((AVAIL_GB - 12)); fi
+          if [ "$SWAP_GB" -ge 8 ]; then
+            sudo fallocate -l "${SWAP_GB}G" /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=$((SWAP_GB * 1024)) status=none
+            sudo chmod 600 /swapfile
+            sudo mkswap /swapfile
+            sudo swapon /swapfile
+          else
+            echo "WARNING: Only ${AVAIL_GB} GB available on /; skipping oversized swapfile."
+          fi
+          echo "=== Disk & Memory AFTER ==="
+          df -h "$GITHUB_WORKSPACE" / || true
+          free -h || true
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Restore cached Hunyuan3D-2 source (read-only)
+        uses: actions/cache/restore@v4
+        with:
+          path: .hunyuan3d_src
+          key: hunyuan3d-2mv-turbo-src-v1
+
+      - name: Clone Hunyuan3D-2 source (fallback if cache missing)
+        run: |
+          if [ ! -d ".hunyuan3d_src/hy3dgen" ]; then
+            rm -rf .hunyuan3d_src
+            git clone --depth 1 https://github.com/Tencent-Hunyuan/Hunyuan3D-2.git .hunyuan3d_src
+          else
+            echo "Using cached .hunyuan3d_src"
+          fi
+
+      - name: Restore cached CPU virtualenv (read-only)
+        id: cache-hy3d-venv
+        uses: actions/cache/restore@v4
+        with:
+          path: .hunyuan3d_venv
+          key: hunyuan3d-2mv-turbo-cpu-venv-v2-py311-${{ hashFiles('requirements-hunyuan3d-cpu.txt') }}
+
+      - name: Build CPU virtualenv (fallback if cache missing)
+        if: steps.cache-hy3d-venv.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .hunyuan3d_venv
+          source .hunyuan3d_venv/bin/activate
+          python -m pip install --upgrade pip setuptools wheel
+          {
+            echo "torch==2.5.1+cpu"
+            echo "torchvision==0.20.1+cpu"
+          } > /tmp/cpu_constraints.txt
+          pip install "torch==2.5.1+cpu" "torchvision==0.20.1+cpu" --index-url https://download.pytorch.org/whl/cpu
+          pip install -c /tmp/cpu_constraints.txt --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-hunyuan3d-cpu.txt
+          pip install --no-deps ./.hunyuan3d_src
+          rm -f /tmp/cpu_constraints.txt
+          python -c "import torch, torchvision; from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline; print('Verified CPU env:', torch.__version__, torchvision.__version__)"
+
+      - name: Restore cached model weights & rembg u2net (read-only)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .cache/hy3dgen
+            .cache/u2net
+          key: hunyuan3d-2mv-turbo-weights-v1
+
+      - name: Isolate single assigned input image for this worker
+        env:
+          MATRIX_ITEM_JSON: ${{ toJSON(matrix.item) }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import shutil
+          from pathlib import Path
+
+          item = json.loads(os.environ["MATRIX_ITEM_JSON"])
+          src = Path("input") / item["file"]
+          if not src.is_file():
+              raise FileNotFoundError(f"Assigned input file missing: {src}")
+
+          in_dir = Path("/tmp/hy3d_worker_in")
+          out_dir = Path("/tmp/hy3d_worker_out")
+          shutil.rmtree(in_dir, ignore_errors=True)
+          shutil.rmtree(out_dir, ignore_errors=True)
+          in_dir.mkdir(parents=True, exist_ok=True)
+          out_dir.mkdir(parents=True, exist_ok=True)
+          shutil.copy2(src, in_dir / src.name)
+          print(f"[worker #{item['idx']}] Assigned '{item['file']}' -> isolated {in_dir / src.name} (artifact: {item['artifact']})", flush=True)
+          PY
+
+      - name: Generate single model with Hunyuan3D-2mv-Turbo on CPU
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          INPUT_DIR: /tmp/hy3d_worker_in
+          OUTPUT_DIR: /tmp/hy3d_worker_out
           RAW_STEPS: ${{ inputs.num_inference_steps }}
           RAW_OCTREE: ${{ inputs.octree_resolution }}
           RAW_CHUNKS: ${{ inputs.num_chunks }}
@@ -203,8 +427,6 @@ jobs:
           RAW_MAX_FACES: ${{ inputs.max_faces }}
           RAW_REMOVE_BG: ${{ inputs.remove_bg }}
           RAW_CROP_SHEET: ${{ inputs.crop_sheet_views }}
-          RAW_FORCE: ${{ inputs.force_rebuild }}
-          RAW_CACHE_ONLY: ${{ inputs.cache_only }}
         run: |
           export NUM_INFERENCE_STEPS="${RAW_STEPS:-5}"
           export OCTREE_RESOLUTION="${RAW_OCTREE:-256}"
@@ -216,89 +438,212 @@ jobs:
           if [ "$RAW_FLASHVDM" = "false" ]; then export ENABLE_FLASHVDM="false"; else export ENABLE_FLASHVDM="true"; fi
           if [ "$RAW_REMOVE_BG" = "false" ]; then export REMOVE_BG="false"; else export REMOVE_BG="true"; fi
           if [ "$RAW_CROP_SHEET" = "false" ]; then export CROP_SHEET_VIEWS="false"; else export CROP_SHEET_VIEWS="true"; fi
-          if [ "$RAW_FORCE" = "true" ]; then export FORCE_REBUILD="true"; else export FORCE_REBUILD="false"; fi
-          if [ "$RAW_CACHE_ONLY" = "true" ]; then export CACHE_ONLY="true"; else export CACHE_ONLY="false"; fi
+          export FORCE_REBUILD="true"
+          export CACHE_ONLY="false"
           export PYTHONUNBUFFERED=1
           export KMP_DUPLICATE_LIB_OK=TRUE
           source .hunyuan3d_venv/bin/activate
           lscpu | grep -iE "model name|cpu\(s\):|bf16|avx512" || true
           python -u run_hunyuan3d_cpu.py
-          du -sh .hunyuan3d_src .hunyuan3d_venv .cache/hy3dgen .cache/u2net 2>/dev/null || true
 
-      - name: Upload cache manifest artifact
-        if: inputs.cache_only == true
-        uses: actions/upload-artifact@v4
-        with:
-          name: hunyuan3d-2mv-turbo-cache-manifest
-          path: .cache/hy3dgen/cache_manifest.json
-          if-no-files-found: warn
-
-      - name: Commit generated assets & sync models.json (auto-backup & resume)
-        if: always() && inputs.cache_only != true
+      - name: Validate generated GLB & write worker report
+        if: always()
+        env:
+          MATRIX_ITEM_JSON: ${{ toJSON(matrix.item) }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          rm -f download/*.glb.tmp download/.*.glb.tmp
-          python3 - << 'GLBCHK'
+          python3 - <<'PY'
+          import json
+          import os
           import struct
           from pathlib import Path
-          for p in sorted(Path("download").glob("*_hunyuan.glb")):
-              data_sz = p.stat().st_size if p.is_file() else 0
-              ok = False
-              if data_sz >= 20:
-                  with p.open("rb") as f:
+
+          item = json.loads(os.environ["MATRIX_ITEM_JSON"])
+          out_dir = Path("/tmp/hy3d_worker_out")
+          for tmp in list(out_dir.glob("*.glb.tmp")) + list(out_dir.glob(".*.glb.tmp")):
+              tmp.unlink(missing_ok=True)
+
+          glb = out_dir / f"{item['stem']}_hunyuan.glb"
+          ok = False
+          sz = 0
+          if glb.is_file():
+              sz = glb.stat().st_size
+              if sz >= 20:
+                  with glb.open("rb") as f:
                       hdr = f.read(12)
                   if len(hdr) == 12:
                       magic, ver, decl = struct.unpack("<4sII", hdr)
-                      ok = (magic == b"glTF" and ver == 2 and decl == data_sz)
-              if not ok:
-                  print(f"[backup-guard] Removing incomplete/corrupt GLB before commit: {p}")
-                  p.unlink(missing_ok=True)
-          GLBCHK
+                      ok = (magic == b"glTF" and ver == 2 and decl == sz)
+
+          if glb.exists() and not ok:
+              print(f"[worker-guard] Removing corrupt/incomplete GLB: {glb} ({sz} bytes)", flush=True)
+              glb.unlink(missing_ok=True)
+              sz = 0
+
+          report = {
+              "idx": item["idx"],
+              "file": item["file"],
+              "stem": item["stem"],
+              "glb": glb.name,
+              "artifact": item["artifact"],
+              "valid": ok,
+              "sizeBytes": sz,
+          }
+          report_path = out_dir / "worker_result.json"
+          report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+          print(f"[worker-guard] {item['file']} -> valid={ok} ({sz} bytes)", flush=True)
+          PY
+
+      - name: Upload unique worker artifact (conflict-free)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.item.artifact }}
+          retention-days: 14
+          path: |
+            /tmp/hy3d_worker_out/*_hunyuan.glb
+            /tmp/hy3d_worker_out/worker_result.json
+          if-no-files-found: ignore
+
+  collect-and-commit:
+    name: Collect all worker GLBs & commit safely
+    needs:
+      - plan
+      - generate
+    if: always() && inputs.cache_only != true && needs.plan.outputs.has_pending == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download all finished worker artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: hy3d-w*
+          path: _worker_artifacts
+          merge-multiple: false
+
+      - name: Validate & collect all GLBs into download/ (single writer)
+        env:
+          MATRIX_ITEMS_JSON: ${{ needs.plan.outputs.matrix_json }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import shutil
+          import struct
+          from pathlib import Path
+
+          def valid_glb(p: Path) -> bool:
+              if not p.is_file():
+                  return False
+              sz = p.stat().st_size
+              if sz < 20:
+                  return False
+              with p.open("rb") as f:
+                  hdr = f.read(12)
+              if len(hdr) != 12:
+                  return False
+              magic, ver, decl = struct.unpack("<4sII", hdr)
+              return magic == b"glTF" and ver == 2 and decl == sz
+
+          items = json.loads(os.environ.get("MATRIX_ITEMS_JSON") or "[]")
+          art_root = Path("_worker_artifacts")
+          dl = Path("download")
+          dl.mkdir(parents=True, exist_ok=True)
+
+          completed = []
+          failed = []
+
+          for item in items:
+              art_dir = art_root / item["artifact"]
+              glb_name = f"{item['stem']}_hunyuan.glb"
+              cand = art_dir / glb_name
+              if valid_glb(cand):
+                  dest = dl / glb_name
+                  tmp = dl / f".{glb_name}.tmp"
+                  shutil.copy2(cand, tmp)
+                  os.replace(str(tmp), str(dest))
+                  completed.append(glb_name)
+                  print(f"[collect] Saved verified {dest} ({dest.stat().st_size / (1024 * 1024):.2f} MB)", flush=True)
+              else:
+                  failed.append({"input": item["file"], "artifact": item["artifact"], "error": "missing or invalid GLB artifact"})
+                  print(f"[collect] MISSING/FAILED {item['file']} (artifact {item['artifact']})", flush=True)
+
+          state_dir = Path(".cache/hy3dgen")
+          state_dir.mkdir(parents=True, exist_ok=True)
+          state = {
+              "completed": completed,
+              "failed": failed,
+              "totalPlanned": len(items),
+              "madeProgress": len(completed) > 0,
+          }
+          (state_dir / "resume_state.json").write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+          print(f"[collect] Summary: {len(completed)} saved, {len(failed)} failed out of {len(items)} planned.", flush=True)
+          PY
+
+      - name: Commit verified GLBs & sync models.json (no git conflicts)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if compgen -G "download/*_hunyuan.glb" > /dev/null; then
             git add download/*_hunyuan.glb
           else
             echo "No valid *_hunyuan.glb files found to back up."
           fi
           if ! git diff --cached --quiet; then
-            git commit -m "Add local CPU Hunyuan3D-2mv-Turbo 3D assets to download/"
+            git commit -m "Add parallel CPU Hunyuan3D-2mv-Turbo 3D assets to download/"
           fi
           for i in 1 2 3; do
             git pull --rebase --autostash origin main || { sleep 5; continue; }
-            python - << 'PYEOF'
-          import json
-          from pathlib import Path
-          repo = "wb-in/Hy_3d"
-          dl = Path("download")
-          inp = Path("input")
-          thumbs = {p.stem.lower(): p.name for p in inp.iterdir() if p.is_file() and p.suffix.lower() in {".png",".jpg",".jpeg",".webp"}} if inp.exists() else {}
-          models = []
-          for p in sorted(dl.glob("*.glb")):
-              stem = p.stem
-              lower = stem.lower()
-              engine = "Hunyuan3D" if "hunyuan" in lower else ("TripoSG" if "triposg" in lower else "TripoSR")
-              base = stem
-              for suf in ("_hunyuan", "_triposg"):
-                  if base.lower().endswith(suf):
-                      base = base[:-len(suf)]
-              thumb = thumbs.get(base.lower())
-              models.append({
-                  "id": p.name,
-                  "filename": p.name,
-                  "name": base,
-                  "engine": engine,
-                  "sizeBytes": p.stat().st_size,
-                  "updatedAt": None,
-                  "modelUrl": f"download/{p.name}",
-                  "fallbackUrl": f"https://raw.githubusercontent.com/{repo}/main/download/{p.name}",
-                  "downloadUrl": f"https://raw.githubusercontent.com/{repo}/main/download/{p.name}",
-                  "thumbUrl": f"input/{thumb}" if thumb else None,
-                  "thumbFallbackUrl": f"https://raw.githubusercontent.com/{repo}/main/input/{thumb}" if thumb else None,
-                  "githubUrl": f"https://github.com/{repo}/blob/main/download/{p.name}",
-              })
-          (dl / "models.json").write_text(json.dumps({"repoUrl": f"https://github.com/{repo}", "models": models}, indent=2) + "\n", encoding="utf-8")
-          print(f"Synced download/models.json with {len(models)} models.")
-          PYEOF
+            python3 - <<'PYEOF'
+            import json
+            from pathlib import Path
+
+            repo = "wb-in/Hy_3d"
+            dl = Path("download")
+            inp = Path("input")
+            exts = {".png", ".jpg", ".jpeg", ".webp"}
+            thumbs = {
+                p.stem.lower(): p.name
+                for p in inp.iterdir()
+                if p.is_file() and p.suffix.lower() in exts
+            } if inp.exists() else {}
+
+            models = []
+            for p in sorted(dl.glob("*.glb")):
+                stem = p.stem
+                lower = stem.lower()
+                engine = "Hunyuan3D" if "hunyuan" in lower else ("TripoSG" if "triposg" in lower else "TripoSR")
+                base = stem
+                for suf in ("_hunyuan", "_triposg"):
+                    if base.lower().endswith(suf):
+                        base = base[: -len(suf)]
+                thumb = thumbs.get(base.lower())
+                models.append({
+                    "id": p.name,
+                    "filename": p.name,
+                    "name": base,
+                    "engine": engine,
+                    "sizeBytes": p.stat().st_size,
+                    "updatedAt": None,
+                    "modelUrl": f"download/{p.name}",
+                    "fallbackUrl": f"https://raw.githubusercontent.com/{repo}/main/download/{p.name}",
+                    "downloadUrl": f"https://raw.githubusercontent.com/{repo}/main/download/{p.name}",
+                    "thumbUrl": f"input/{thumb}" if thumb else None,
+                    "thumbFallbackUrl": f"https://raw.githubusercontent.com/{repo}/main/input/{thumb}" if thumb else None,
+                    "githubUrl": f"https://github.com/{repo}/blob/main/download/{p.name}",
+                })
+
+            (dl / "models.json").write_text(
+                json.dumps({"repoUrl": f"https://github.com/{repo}", "models": models}, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            print(f"Synced download/models.json with {len(models)} models.")
+            PYEOF
             git add download/models.json
             if ! git diff --cached --quiet; then
               git commit -m "Sync download/models.json"
@@ -311,8 +656,7 @@ jobs:
             sleep 5
           done
 
-      - name: Upload backup & resume artifact (valid GLBs + resume_state.json)
-        if: always() && inputs.cache_only != true
+      - name: Upload consolidated backup & resume artifact
         uses: actions/upload-artifact@v4
         with:
           name: 3d-models-local-hunyuan3d
@@ -322,11 +666,12 @@ jobs:
             .cache/hy3dgen/resume_state.json
           if-no-files-found: ignore
 
-      - name: Auto-resume remaining models if failed after making progress
-        if: always() && inputs.cache_only != true && inputs.auto_resume != false
+      - name: Auto-resume remaining or newly added input/ models (max 3x)
+        if: always() && inputs.auto_resume != false
         env:
           GH_TOKEN: ${{ github.token }}
           CUR_ATTEMPT: ${{ inputs.resume_attempt || '0' }}
+          IN_MAX_PARALLEL: ${{ inputs.max_parallel || '4' }}
           IN_STEPS: ${{ inputs.num_inference_steps || '5' }}
           IN_OCTREE: ${{ inputs.octree_resolution || '256' }}
           IN_CHUNKS: ${{ inputs.num_chunks || '8000' }}
@@ -338,8 +683,11 @@ jobs:
           IN_REMOVE_BG: ${{ inputs.remove_bg }}
           IN_CROP_SHEET: ${{ inputs.crop_sheet_views }}
         run: |
-          python3 - << 'RESUMEPY'
-          import json, os, subprocess, struct
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          import struct
           from pathlib import Path
 
           state_path = Path(".cache/hy3dgen/resume_state.json")
@@ -352,14 +700,17 @@ jobs:
           attempt = int(str(os.environ.get("CUR_ATTEMPT") or "0").strip() or "0")
 
           def valid_glb(p: Path) -> bool:
-              if not p.is_file() or p.stat().st_size < 20:
+              if not p.is_file():
+                  return False
+              sz = p.stat().st_size
+              if sz < 20:
                   return False
               with p.open("rb") as f:
                   h = f.read(12)
               if len(h) != 12:
                   return False
               m, v, dl = struct.unpack("<4sII", h)
-              return m == b"glTF" and v == 2 and dl == p.stat().st_size
+              return m == b"glTF" and v == 2 and dl == sz
 
           exts = {".png", ".jpg", ".jpeg", ".webp"}
           inp = Path("input")
@@ -374,7 +725,7 @@ jobs:
               print("[auto-resume] All models are complete & backed up. Done!")
               raise SystemExit(0)
           if not made_progress:
-              print("[auto-resume] Zero new models completed this run — stopping to avoid retry loop. Check logs and re-run manually after fixing.")
+              print("[auto-resume] Zero new models completed this run — stopping to avoid retry loop.")
               raise SystemExit(0)
           if attempt >= 3:
               print("[auto-resume] Reached max 3 auto-resume attempts. Remaining models kept safely for manual run.")
@@ -384,6 +735,7 @@ jobs:
           cmd = [
               "gh", "workflow", "run", "local-cpu-hunyuan3d.yml",
               "--ref", "main",
+              "-f", f"max_parallel={os.environ['IN_MAX_PARALLEL']}",
               "-f", f"num_inference_steps={os.environ['IN_STEPS']}",
               "-f", f"octree_resolution={os.environ['IN_OCTREE']}",
               "-f", f"num_chunks={os.environ['IN_CHUNKS']}",
@@ -399,6 +751,6 @@ jobs:
               "-f", "auto_resume=true",
               "-f", f"resume_attempt={next_attempt}",
           ]
-          print(f"[auto-resume] Queuing resume run #{next_attempt} for remaining model(s): {remaining}")
+          print(f"[auto-resume] Queuing parallel resume run #{next_attempt} for remaining model(s): {remaining}")
           subprocess.run(cmd, check=True)
-          RESUMEPY
+          PY
