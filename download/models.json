@@ -394,6 +394,48 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/28_steel_halberd_hunyuan.glb"
     },
     {
+      "id": "30_leather_arrow_quiver_hunyuan.glb",
+      "filename": "30_leather_arrow_quiver_hunyuan.glb",
+      "name": "30_leather_arrow_quiver",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 4394816,
+      "updatedAt": null,
+      "modelUrl": "download/30_leather_arrow_quiver_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/30_leather_arrow_quiver_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/30_leather_arrow_quiver_hunyuan.glb",
+      "thumbUrl": "input/30_leather_arrow_quiver.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/30_leather_arrow_quiver.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/30_leather_arrow_quiver_hunyuan.glb"
+    },
+    {
+      "id": "34_blue_mana_flask_hunyuan.glb",
+      "filename": "34_blue_mana_flask_hunyuan.glb",
+      "name": "34_blue_mana_flask",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 4707412,
+      "updatedAt": null,
+      "modelUrl": "download/34_blue_mana_flask_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/34_blue_mana_flask_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/34_blue_mana_flask_hunyuan.glb",
+      "thumbUrl": "input/34_blue_mana_flask.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/34_blue_mana_flask.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/34_blue_mana_flask_hunyuan.glb"
+    },
+    {
+      "id": "38_healing_shrine_statue_hunyuan.glb",
+      "filename": "38_healing_shrine_statue_hunyuan.glb",
+      "name": "38_healing_shrine_statue",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 9343160,
+      "updatedAt": null,
+      "modelUrl": "download/38_healing_shrine_statue_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/38_healing_shrine_statue_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/38_healing_shrine_statue_hunyuan.glb",
+      "thumbUrl": "input/38_healing_shrine_statue.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/38_healing_shrine_statue.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/38_healing_shrine_statue_hunyuan.glb"
+    },
+    {
       "id": "dragon_single_demo_hunyuan.glb",
       "filename": "dragon_single_demo_hunyuan.glb",
       "name": "dragon_single_demo",
