@@ -1150,6 +1150,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/166_rentable_cottage_b_hunyuan.glb"
     },
     {
+      "id": "167_tavern_oak_barrel_hunyuan.glb",
+      "filename": "167_tavern_oak_barrel_hunyuan.glb",
+      "name": "167_tavern_oak_barrel",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 10166348,
+      "updatedAt": null,
+      "modelUrl": "download/167_tavern_oak_barrel_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/167_tavern_oak_barrel_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/167_tavern_oak_barrel_hunyuan.glb",
+      "thumbUrl": "input/167_tavern_oak_barrel.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/167_tavern_oak_barrel.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/167_tavern_oak_barrel_hunyuan.glb"
+    },
+    {
       "id": "168_wooden_supply_crate_hunyuan.glb",
       "filename": "168_wooden_supply_crate_hunyuan.glb",
       "name": "168_wooden_supply_crate",
