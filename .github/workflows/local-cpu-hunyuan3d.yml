@@ -161,9 +161,10 @@ jobs:
           python -m venv .hunyuan3d_venv
           source .hunyuan3d_venv/bin/activate
           python -m pip install --upgrade pip setuptools wheel
-          printf "torch==2.5.1+cpu
-torchvision==0.20.1+cpu
-" > /tmp/cpu_constraints.txt
+          {
+            echo "torch==2.5.1+cpu"
+            echo "torchvision==0.20.1+cpu"
+          } > /tmp/cpu_constraints.txt
           pip install "torch==2.5.1+cpu" "torchvision==0.20.1+cpu" --index-url https://download.pytorch.org/whl/cpu
           pip install -c /tmp/cpu_constraints.txt --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-hunyuan3d-cpu.txt
           pip install --no-deps ./.hunyuan3d_src
