@@ -645,13 +645,17 @@ jobs:
             print(f"Synced download/models.json with {len(models)} models.")
             PYEOF
             git add download/models.json
+            DID_MODELS_COMMIT=0
             if ! git diff --cached --quiet; then
               git commit -m "Sync download/models.json"
+              DID_MODELS_COMMIT=1
             fi
             if git push origin main; then
               break
             fi
-            git reset --soft HEAD~1 || true
+            if [ "$DID_MODELS_COMMIT" -eq 1 ]; then
+              git reset --soft HEAD~1 || true
+            fi
             if [ "$i" -eq 3 ]; then exit 1; fi
             sleep 5
           done
