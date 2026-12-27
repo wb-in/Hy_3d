@@ -16,6 +16,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/dragon_single_demo_hunyuan.glb"
     },
     {
+      "id": "mmorpg_arcane_staff_hunyuan.glb",
+      "filename": "mmorpg_arcane_staff_hunyuan.glb",
+      "name": "mmorpg_arcane_staff",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 1495252,
+      "updatedAt": null,
+      "modelUrl": "download/mmorpg_arcane_staff_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/mmorpg_arcane_staff_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/mmorpg_arcane_staff_hunyuan.glb",
+      "thumbUrl": "input/mmorpg_arcane_staff.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/mmorpg_arcane_staff.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/mmorpg_arcane_staff_hunyuan.glb"
+    },
+    {
       "id": "mmorpg_greatsword_hunyuan.glb",
       "filename": "mmorpg_greatsword_hunyuan.glb",
       "name": "mmorpg_greatsword",
