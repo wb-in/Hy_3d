@@ -1,0 +1,38 @@
+PROPRIETARY ALL RIGHTS RESERVED LICENSE
+
+Copyright (c) 2026 Tamal Mitra (tamalmitra1@gmail.com)
+All Rights Reserved.
+
+All original code, pipelines, post-processing techniques, GitHub Actions
+workflows, web studio interface, configuration files, documentation, source
+artwork, and generated 3D assets in this repository ("Hy_3d") are the
+exclusive intellectual property of Tamal Mitra.
+
+1. NOT OPEN SOURCE
+   These original works are NOT open source, NOT public domain, and are NOT
+   licensed under GPL, MIT, Apache, or Creative Commons. Any prior template
+   license file is hereby superseded for all original works by Tamal Mitra.
+
+2. RESTRICTIONS
+   Without prior express written permission from Tamal Mitra, you may NOT:
+   (a) Copy, redistribute, mirror, republish, or fork these original works;
+   (b) Use any assets, source images, workflows, or techniques commercially
+       or in other projects without written authorization;
+   (c) Remove or alter any copyright notice or attribution to Tamal Mitra;
+   (d) Scrape or ingest repository assets to train AI/ML models.
+
+3. MANDATORY ATTRIBUTION (IF AUTHORIZED)
+   Any permitted use MUST display:
+   "Copyright (c) 2026 Tamal Mitra — All Rights Reserved. Used with permission."
+
+4. THIRD-PARTY COMPONENTS
+   External open/gated upstream libraries and pretrained model weights fetched
+   separately at runtime (such as PyTorch, trimesh, TripoSR, DINOv2, rembg,
+   and Stability AI Stable Fast 3D) are NOT owned by Tamal Mitra and remain
+   governed by their own respective upstream licenses.
+
+5. NO WARRANTY & RESERVATION OF RIGHTS
+   Provided "AS IS" without warranty of any kind. All rights not expressly
+   granted in writing are strictly reserved by Tamal Mitra.
+
+Contact: tamalmitra1@gmail.com
