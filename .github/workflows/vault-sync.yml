@@ -71,7 +71,7 @@ jobs:
         if: steps.guard.outputs.ready == 'true'
         run: pip install --quiet numpy pillow
 
-      - name: Backup assets, HD projection, Blender polish, preview.jpg & safe 24h cleanup
+      - name: Archive Hy_3d source PNG, preview.jpg & GLB into Open_Asset/hy3d_assets/ + safe 24h cleanup
         if: steps.guard.outputs.ready == 'true'
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -87,7 +87,7 @@ jobs:
             CLEAN_FLAG="--cleanup"
           fi
           echo "Running vault_sync.py (cleanup='$CLEAN_FLAG', min_age_hours=$AGE_HOURS)"
-          python _vault/scripts/vault_sync.py             --factory-dir factory             --vault-dir _vault             --min-age-hours "$AGE_HOURS"             $CLEAN_FLAG
+          python factory/scripts/hy3d_vault_sync.py             --factory-dir factory             --vault-dir _vault             --min-age-hours "$AGE_HOURS"             $CLEAN_FLAG
 
       - name: Push backed-up assets, HD/Blender models & previews to Open_Asset (25s cooldown)
         if: steps.guard.outputs.ready == 'true'
@@ -95,10 +95,10 @@ jobs:
         run: |
           git config user.name "Tamal Mitra Bot"
           git config user.email "tamalmitra1@gmail.com"
-          git add assets/
+          git add hy3d_assets/
           if ! git diff --cached --quiet; then
             sleep 25
-            git commit -m "Auto-archive Hunyuan3D-2mv-Turbo, polished GLBs & previews"
+            git commit -m "Auto-archive Hy_3d source PNG, preview.jpg & GLB into hy3d_assets/"
             git push origin main
           else
             echo "Open_Asset already up to date."
