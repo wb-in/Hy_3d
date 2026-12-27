@@ -1080,6 +1080,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/164_general_merchant_house_hunyuan.glb"
     },
     {
+      "id": "165_rentable_cottage_a_hunyuan.glb",
+      "filename": "165_rentable_cottage_a_hunyuan.glb",
+      "name": "165_rentable_cottage_a",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 11741924,
+      "updatedAt": null,
+      "modelUrl": "download/165_rentable_cottage_a_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/165_rentable_cottage_a_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/165_rentable_cottage_a_hunyuan.glb",
+      "thumbUrl": "input/165_rentable_cottage_a.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/165_rentable_cottage_a.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/165_rentable_cottage_a_hunyuan.glb"
+    },
+    {
       "id": "168_wooden_supply_crate_hunyuan.glb",
       "filename": "168_wooden_supply_crate_hunyuan.glb",
       "name": "168_wooden_supply_crate",
@@ -1108,6 +1122,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/16_grizzly_bear_hunyuan.glb"
     },
     {
+      "id": "170_stone_campfire_pit_hunyuan.glb",
+      "filename": "170_stone_campfire_pit_hunyuan.glb",
+      "name": "170_stone_campfire_pit",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 9205724,
+      "updatedAt": null,
+      "modelUrl": "download/170_stone_campfire_pit_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/170_stone_campfire_pit_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/170_stone_campfire_pit_hunyuan.glb",
+      "thumbUrl": "input/170_stone_campfire_pit.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/170_stone_campfire_pit.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/170_stone_campfire_pit_hunyuan.glb"
+    },
+    {
       "id": "172_village_banner_teal_hunyuan.glb",
       "filename": "172_village_banner_teal_hunyuan.glb",
       "name": "172_village_banner_teal",
@@ -1120,6 +1148,20 @@
       "thumbUrl": "input/172_village_banner_teal.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/172_village_banner_teal.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/172_village_banner_teal_hunyuan.glb"
+    },
+    {
+      "id": "175_ruin_column_short_hunyuan.glb",
+      "filename": "175_ruin_column_short_hunyuan.glb",
+      "name": "175_ruin_column_short",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 5414992,
+      "updatedAt": null,
+      "modelUrl": "download/175_ruin_column_short_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/175_ruin_column_short_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/175_ruin_column_short_hunyuan.glb",
+      "thumbUrl": "input/175_ruin_column_short.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/175_ruin_column_short.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/175_ruin_column_short_hunyuan.glb"
     },
     {
       "id": "176_tavern_wooden_mug_hunyuan.glb",
@@ -1164,6 +1206,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/180_ruin_fallen_column_steps_hunyuan.glb"
     },
     {
+      "id": "181_wind_temple_gate_hunyuan.glb",
+      "filename": "181_wind_temple_gate_hunyuan.glb",
+      "name": "181_wind_temple_gate",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7751612,
+      "updatedAt": null,
+      "modelUrl": "download/181_wind_temple_gate_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/181_wind_temple_gate_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/181_wind_temple_gate_hunyuan.glb",
+      "thumbUrl": "input/181_wind_temple_gate.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/181_wind_temple_gate.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/181_wind_temple_gate_hunyuan.glb"
+    },
+    {
       "id": "184_healing_waypoint_pillar_hunyuan.glb",
       "filename": "184_healing_waypoint_pillar_hunyuan.glb",
       "name": "184_healing_waypoint_pillar",
@@ -1178,6 +1234,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/184_healing_waypoint_pillar_hunyuan.glb"
     },
     {
+      "id": "186_golden_ginkgo_tree_hunyuan.glb",
+      "filename": "186_golden_ginkgo_tree_hunyuan.glb",
+      "name": "186_golden_ginkgo_tree",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 24393108,
+      "updatedAt": null,
+      "modelUrl": "download/186_golden_ginkgo_tree_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/186_golden_ginkgo_tree_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/186_golden_ginkgo_tree_hunyuan.glb",
+      "thumbUrl": "input/186_golden_ginkgo_tree.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/186_golden_ginkgo_tree.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/186_golden_ginkgo_tree_hunyuan.glb"
+    },
+    {
       "id": "18_desert_camel_hunyuan.glb",
       "filename": "18_desert_camel_hunyuan.glb",
       "name": "18_desert_camel",
@@ -1190,6 +1260,20 @@
       "thumbUrl": "input/18_desert_camel.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/18_desert_camel.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/18_desert_camel_hunyuan.glb"
+    },
+    {
+      "id": "190_magical_flower_bush_hunyuan.glb",
+      "filename": "190_magical_flower_bush_hunyuan.glb",
+      "name": "190_magical_flower_bush",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 22556972,
+      "updatedAt": null,
+      "modelUrl": "download/190_magical_flower_bush_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/190_magical_flower_bush_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/190_magical_flower_bush_hunyuan.glb",
+      "thumbUrl": "input/190_magical_flower_bush.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/190_magical_flower_bush.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/190_magical_flower_bush_hunyuan.glb"
     },
     {
       "id": "19_armored_war_rhino_hunyuan.glb",
