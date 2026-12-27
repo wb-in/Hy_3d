@@ -20,8 +20,11 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import gc
 import json
 import os
+import subprocess
+import tempfile
 import resource
 import faulthandler
 import sys
@@ -177,9 +180,15 @@ def ensure_full_cache(models_root: Path, u2net_home: Path, hf_token: str | None,
 
     # Warm rembg u2net weights into $U2NET_HOME
     os.environ["U2NET_HOME"] = str(u2net_home)
-    from rembg import new_session
-    print(f"[cache] Ensuring rembg u2net session in {u2net_home} ...")
-    _ = new_session("u2net")
+    u2net_onnx = u2net_home / "u2net.onnx"
+    if not u2net_onnx.is_file() or u2net_onnx.stat().st_size == 0:
+        print(f"[cache] Downloading rembg u2net weights into {u2net_home} ...", flush=True)
+        subprocess.run(
+            [sys.executable, "-u", "-c", f"import os; os.environ['U2NET_HOME']={str(u2net_home)!r}; from rembg import new_session; new_session('u2net')"],
+            check=True,
+        )
+    else:
+        print(f"[cache] HIT  rembg/u2net/u2net.onnx ({u2net_onnx.stat().st_size / (1024**2):.2f} MB)", flush=True)
     for f in sorted(u2net_home.glob("*")):
         if f.is_file():
             entry = {
@@ -499,6 +508,50 @@ def collect_images(input_dir: Path) -> list[Path]:
     )
 
 
+
+def cpu_has_native_bf16() -> bool:
+    try:
+        cpuinfo = Path("/proc/cpuinfo").read_text(encoding="utf-8", errors="ignore").lower()
+        return ("avx512_bf16" in cpuinfo) or ("amx_bf16" in cpuinfo)
+    except Exception:
+        return False
+
+
+def pre_remove_bg_isolated(views: dict[str, Image.Image], u2net_home: Path, label: str) -> dict[str, Image.Image]:
+    """Run rembg in a short-lived subprocess so ONNX Runtime threads & RAM are 100% released before PyTorch runs."""
+    with tempfile.TemporaryDirectory(prefix="hy3d_rembg_") as tmp:
+        tmp_dir = Path(tmp)
+        in_paths = {}
+        out_paths = {}
+        for tag, view_img in views.items():
+            p_in = tmp_dir / f"{tag}_in.png"
+            p_out = tmp_dir / f"{tag}_out.png"
+            view_img.convert("RGBA").save(p_in)
+            in_paths[tag] = str(p_in)
+            out_paths[tag] = str(p_out)
+        script = (
+            "import json, os, numpy as np; "
+            "from PIL import Image; "
+            "from rembg import new_session, remove; "
+            "os.environ['U2NET_HOME'] = " + repr(str(u2net_home)) + "; "
+            "sess = new_session('u2net'); "
+            "pairs = json.loads(" + repr(json.dumps(list(zip(in_paths.keys(), in_paths.values(), out_paths.values())))) + "); "
+            "for tag, pin, pout in pairs:\n"
+            "    im = Image.open(pin).convert('RGBA')\n"
+            "    out = remove(im, session=sess).convert('RGBA')\n"
+            "    if not np.any(np.array(out)[..., 3] > 16):\n"
+            "        raise RuntimeError(f'Empty mask for {tag}')\n"
+            "    out.save(pout)\n"
+        )
+        print(f"  [rembg] Removing background in isolated subprocess for {label} ({list(views.keys())})...", flush=True)
+        subprocess.run([sys.executable, "-u", "-c", script], check=True)
+        result = {}
+        for tag, p_out in out_paths.items():
+            with Image.open(p_out) as im:
+                result[tag] = im.copy().convert("RGBA")
+        return result
+
+
 def main() -> int:
     input_dir = Path(os.environ.get("INPUT_DIR", "input"))
     output_dir = Path(os.environ.get("OUTPUT_DIR", "download"))
@@ -563,8 +616,16 @@ def main() -> int:
         print("All input images already have corresponding *_hunyuan.glb outputs.")
         return 0
 
+    # Step 1: Prepare & remove backgrounds BEFORE importing PyTorch (avoids ONNX Runtime / OpenMP thread deadlocks & saves RAM)
+    prepared_views_map: dict[Path, dict[str, Image.Image]] = {}
+    for img_path, _out_path in pending:
+        raw_views = prepare_views(img_path, remove_bg=False, crop_sheet_views=crop_sheet_views, rembg_session=None)
+        if remove_bg:
+            prepared_views_map[img_path] = pre_remove_bg_isolated(raw_views, u2net_home, img_path.name)
+        else:
+            prepared_views_map[img_path] = raw_views
+
     import torch
-    from rembg import new_session
     from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline
 
     dtype_map = {
@@ -597,16 +658,20 @@ def main() -> int:
         print("[init] Enabling FlashVDM with cached hunyuan3d-vae-v2-0-turbo...")
         pipeline.enable_flashvdm(enabled=True, mc_algo="mc", replace_vae=True)
         pipeline.vae.to(device="cpu", dtype=dtype)
-    print(f"[init] Pipeline ready in {time.time() - t_load:.1f}s (peak RSS: {rss_gb():.2f} GB)")
-
-    rembg_session = new_session("u2net") if remove_bg else None
+    has_bf16 = cpu_has_native_bf16()
+    print(f"[init] CPU native BF16 support: {has_bf16}", flush=True)
+    if dtype == torch.bfloat16 and not has_bf16:
+        print("[init] No native BF16 on this CPU -> promoting DINOv2 conditioner to float32 to avoid slow BF16 Linear fallback.", flush=True)
+        pipeline.conditioner.to(device="cpu", dtype=torch.float32)
+    gc.collect()
+    print(f"[init] Pipeline ready in {time.time() - t_load:.1f}s (peak RSS: {rss_gb():.2f} GB)", flush=True)
 
     failures = 0
     for idx, (img_path, out_path) in enumerate(pending, start=1):
-        print(f"\n[{idx}/{len(pending)}] Generating {out_path.name} from {img_path.name}...")
+        print(f"\n[{idx}/{len(pending)}] Generating {out_path.name} from {img_path.name}...", flush=True)
         t0 = time.time()
         try:
-            views = prepare_views(img_path, remove_bg, crop_sheet_views, rembg_session)
+            views = prepared_views_map[img_path]
             print(f"  Views passed to pipeline: {list(views.keys())}")
             generator = torch.Generator(device="cpu").manual_seed(seed)
             faulthandler.dump_traceback_later(600, repeat=True)
