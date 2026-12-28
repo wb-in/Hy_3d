@@ -1682,6 +1682,34 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/200_white_meadow_crane_hunyuan.glb"
     },
     {
+      "id": "204_wooden_chair_hunyuan.glb",
+      "filename": "204_wooden_chair_hunyuan.glb",
+      "name": "204_wooden_chair",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 4815788,
+      "updatedAt": null,
+      "modelUrl": "download/204_wooden_chair_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/204_wooden_chair_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/204_wooden_chair_hunyuan.glb",
+      "thumbUrl": "input/204_wooden_chair.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/204_wooden_chair.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/204_wooden_chair_hunyuan.glb"
+    },
+    {
+      "id": "208_wooden_fence_piece_hunyuan.glb",
+      "filename": "208_wooden_fence_piece_hunyuan.glb",
+      "name": "208_wooden_fence_piece",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 2472832,
+      "updatedAt": null,
+      "modelUrl": "download/208_wooden_fence_piece_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/208_wooden_fence_piece_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/208_wooden_fence_piece_hunyuan.glb",
+      "thumbUrl": "input/208_wooden_fence_piece.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/208_wooden_fence_piece.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/208_wooden_fence_piece_hunyuan.glb"
+    },
+    {
       "id": "20_golden_griffin_hunyuan.glb",
       "filename": "20_golden_griffin_hunyuan.glb",
       "name": "20_golden_griffin",
@@ -1696,6 +1724,34 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/20_golden_griffin_hunyuan.glb"
     },
     {
+      "id": "212_bowl_of_stew_hunyuan.glb",
+      "filename": "212_bowl_of_stew_hunyuan.glb",
+      "name": "212_bowl_of_stew",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 9084608,
+      "updatedAt": null,
+      "modelUrl": "download/212_bowl_of_stew_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/212_bowl_of_stew_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/212_bowl_of_stew_hunyuan.glb",
+      "thumbUrl": "input/212_bowl_of_stew.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/212_bowl_of_stew.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/212_bowl_of_stew_hunyuan.glb"
+    },
+    {
+      "id": "216_cheese_wheel_wedge_hunyuan.glb",
+      "filename": "216_cheese_wheel_wedge_hunyuan.glb",
+      "name": "216_cheese_wheel_wedge",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7399412,
+      "updatedAt": null,
+      "modelUrl": "download/216_cheese_wheel_wedge_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/216_cheese_wheel_wedge_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/216_cheese_wheel_wedge_hunyuan.glb",
+      "thumbUrl": "input/216_cheese_wheel_wedge.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/216_cheese_wheel_wedge.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/216_cheese_wheel_wedge_hunyuan.glb"
+    },
+    {
       "id": "21_crystal_slime_hunyuan.glb",
       "filename": "21_crystal_slime_hunyuan.glb",
       "name": "21_crystal_slime",
@@ -1708,6 +1764,34 @@
       "thumbUrl": "input/21_crystal_slime.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/21_crystal_slime.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/21_crystal_slime_hunyuan.glb"
+    },
+    {
+      "id": "220_empty_weapon_rack_hunyuan.glb",
+      "filename": "220_empty_weapon_rack_hunyuan.glb",
+      "name": "220_empty_weapon_rack",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 5259532,
+      "updatedAt": null,
+      "modelUrl": "download/220_empty_weapon_rack_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/220_empty_weapon_rack_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/220_empty_weapon_rack_hunyuan.glb",
+      "thumbUrl": "input/220_empty_weapon_rack.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/220_empty_weapon_rack.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/220_empty_weapon_rack_hunyuan.glb"
+    },
+    {
+      "id": "224_sign_smith_anvil_hunyuan.glb",
+      "filename": "224_sign_smith_anvil_hunyuan.glb",
+      "name": "224_sign_smith_anvil",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 3873644,
+      "updatedAt": null,
+      "modelUrl": "download/224_sign_smith_anvil_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/224_sign_smith_anvil_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/224_sign_smith_anvil_hunyuan.glb",
+      "thumbUrl": "input/224_sign_smith_anvil.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/224_sign_smith_anvil.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/224_sign_smith_anvil_hunyuan.glb"
     },
     {
       "id": "22_mushroom_sprite_hunyuan.glb",
