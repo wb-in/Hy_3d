@@ -3418,6 +3418,48 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/99_cyclops_brute_hunyuan.glb"
     },
     {
+      "id": "Gemini_Generated_Image_021ac14e9fc02983 (1)_hunyuan.glb",
+      "filename": "Gemini_Generated_Image_021ac14e9fc02983 (1)_hunyuan.glb",
+      "name": "Gemini_Generated_Image_021ac14e9fc02983 (1)",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 12422624,
+      "updatedAt": null,
+      "modelUrl": "download/Gemini_Generated_Image_021ac14e9fc02983 (1)_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/Gemini_Generated_Image_021ac14e9fc02983 (1)_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/Gemini_Generated_Image_021ac14e9fc02983 (1)_hunyuan.glb",
+      "thumbUrl": "input/Gemini_Generated_Image_021ac14e9fc02983 (1).png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/Gemini_Generated_Image_021ac14e9fc02983 (1).png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/Gemini_Generated_Image_021ac14e9fc02983 (1)_hunyuan.glb"
+    },
+    {
+      "id": "Gemini_Generated_Image_021ac14e9fc02983 (2)_hunyuan.glb",
+      "filename": "Gemini_Generated_Image_021ac14e9fc02983 (2)_hunyuan.glb",
+      "name": "Gemini_Generated_Image_021ac14e9fc02983 (2)",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 12604124,
+      "updatedAt": null,
+      "modelUrl": "download/Gemini_Generated_Image_021ac14e9fc02983 (2)_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/Gemini_Generated_Image_021ac14e9fc02983 (2)_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/Gemini_Generated_Image_021ac14e9fc02983 (2)_hunyuan.glb",
+      "thumbUrl": "input/Gemini_Generated_Image_021ac14e9fc02983 (2).png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/Gemini_Generated_Image_021ac14e9fc02983 (2).png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/Gemini_Generated_Image_021ac14e9fc02983 (2)_hunyuan.glb"
+    },
+    {
+      "id": "Gemini_Generated_Image_021ac14e9fc02983_hunyuan.glb",
+      "filename": "Gemini_Generated_Image_021ac14e9fc02983_hunyuan.glb",
+      "name": "Gemini_Generated_Image_021ac14e9fc02983",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 10878728,
+      "updatedAt": null,
+      "modelUrl": "download/Gemini_Generated_Image_021ac14e9fc02983_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/Gemini_Generated_Image_021ac14e9fc02983_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/Gemini_Generated_Image_021ac14e9fc02983_hunyuan.glb",
+      "thumbUrl": "input/Gemini_Generated_Image_021ac14e9fc02983.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/Gemini_Generated_Image_021ac14e9fc02983.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/Gemini_Generated_Image_021ac14e9fc02983_hunyuan.glb"
+    },
+    {
       "id": "dragon_single_demo_hunyuan.glb",
       "filename": "dragon_single_demo_hunyuan.glb",
       "name": "dragon_single_demo",
