@@ -384,11 +384,17 @@ jobs:
             echo "BF16 fast-lane disabled; running on $CPU_MODEL."
           fi
 
-      - name: Checkout repository (read-only worker)
+      - name: Checkout repository (read-only worker, skip old download GLBs)
         if: steps.cpu_check.outputs.fast_cpu == 'true'
         uses: actions/checkout@v4
         with:
           ref: main
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/download/
+            !/download/**
 
       - name: Free disk space & create 20GB swap (Anti-OOM)
         if: steps.cpu_check.outputs.fast_cpu == 'true'

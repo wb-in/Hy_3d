@@ -43,6 +43,10 @@ jobs:
       ready: ${{ steps.guard.outputs.ready }}
       wait_ok: ${{ steps.wait_idle.outputs.wait_ok }}
       allow_cleanup: ${{ steps.mode.outputs.allow_cleanup }}
+      has_work: ${{ steps.diff.outputs.has_work }}
+      missing_count: ${{ steps.diff.outputs.missing_count }}
+      shard_count: ${{ steps.diff.outputs.shard_count }}
+      shards_json: ${{ steps.diff.outputs.shards_json }}
 
     steps:
       - name: Check VAULT_TOKEN secret
@@ -76,7 +80,6 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_RUN_ID: ${{ github.run_id }}
-          CHECK_MODE: wait
           MAX_WAIT_SECONDS: "5400"
           POLL_SECONDS: "30"
           SETTLE_SECONDS: "20"
@@ -157,7 +160,7 @@ jobs:
                       if recheck:
                           active = recheck
                       else:
-                          print("Confirmed idle. Proceeding to parallel preview render & push.", flush=True)
+                          print("Confirmed idle. Proceeding to incremental diff.", flush=True)
                           write_output("wait_ok", "true")
                           sys.exit(0)
                   else:
@@ -180,33 +183,179 @@ jobs:
               time.sleep(poll_sec)
           PY
 
+      - name: Compute exact new/changed assets via Git Trees API (0 old GLBs downloaded)
+        id: diff
+        if: steps.guard.outputs.ready == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.request
+          from pathlib import Path
+
+          SOURCE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+          ENGINE_SUFFIXES = ("_hunyuan", "_sf3d", "_triposg")
+          VAULT_SUBDIR = "hy3d_assets"
+
+          def base_name(stem):
+              for s in ENGINE_SUFFIXES:
+                  if stem.lower().endswith(s):
+                      return stem[:-len(s)].lower()
+              return stem.lower()
+
+          def get_tree(repo, token):
+              headers = {
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "User-Agent": "hy3d-vault-diff",
+              }
+              url = f"https://api.github.com/repos/{repo}/git/trees/main?recursive=1"
+              with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as resp:
+                  return json.loads(resp.read().decode("utf-8"))
+
+          hy_repo = os.environ["GITHUB_REPOSITORY"]
+          hy_tree = get_tree(hy_repo, os.environ["GITHUB_TOKEN"])
+          vault_tree = get_tree("wb-in/Open_Asset", os.environ["VAULT_TOKEN"])
+
+          # Map exact byte sizes already inside Open_Asset/hy3d_assets/
+          vault_sizes = {}
+          for item in vault_tree.get("tree", []):
+              if item.get("type") == "blob" and item.get("path", "").startswith(VAULT_SUBDIR + "/"):
+                  vault_sizes[item["path"]] = int(item.get("size", -1))
+
+          sources = {}
+          glbs_by_base = {}
+          for item in hy_tree.get("tree", []):
+              if item.get("type") != "blob":
+                  continue
+              path = item.get("path", "")
+              sz = int(item.get("size", -1))
+              if path.startswith("input/"):
+                  p = Path(path)
+                  if p.suffix.lower() in SOURCE_EXTS and "/" not in path[len("input/"):]:
+                      sources[p.stem.lower()] = (path, sz, p.suffix.lower())
+              elif path.startswith("download/") and path.lower().endswith(".glb") and "/" not in path[len("download/"):]:
+                  p = Path(path)
+                  b = base_name(p.stem)
+                  glbs_by_base.setdefault(b, []).append((path, p.name, sz))
+
+          missing_bases = []
+          missing_files = set()
+          for b, glbs in sorted(glbs_by_base.items()):
+              needs_sync = False
+              # Check preview exists
+              if f"{VAULT_SUBDIR}/{b}/preview.jpg" not in vault_sizes or f"{VAULT_SUBDIR}/{b}/metadata.json" not in vault_sizes:
+                  needs_sync = True
+              # Check every GLB byte size matches exactly
+              for gpath, gname, gsz in glbs:
+                  if vault_sizes.get(f"{VAULT_SUBDIR}/{b}/{gname}") != gsz:
+                      needs_sync = True
+              # Check source image byte size matches (if present in input/)
+              src_info = sources.get(b)
+              if src_info is not None:
+                  spath, ssz, sext = src_info
+                  if vault_sizes.get(f"{VAULT_SUBDIR}/{b}/source{sext}") != ssz:
+                      needs_sync = True
+              if needs_sync:
+                  missing_bases.append(b)
+                  for gpath, _, _ in glbs:
+                      missing_files.add(gpath)
+                  if src_info is not None:
+                      missing_files.add(src_info[0])
+
+          plan_dir = Path("sync_plan")
+          plan_dir.mkdir(exist_ok=True)
+          (plan_dir / "missing_bases.txt").write_text("\n".join(missing_bases) + ("\n" if missing_bases else ""), encoding="utf-8")
+          (plan_dir / "missing_files.txt").write_text("\n".join(sorted(missing_files)) + ("\n" if missing_files else ""), encoding="utf-8")
+          (plan_dir / "vault_tree_sizes.json").write_text(json.dumps(vault_sizes), encoding="utf-8")
+
+          count = len(missing_bases)
+          shard_count = min(6, count) if count > 0 else 1
+          shards_json = json.dumps(list(range(shard_count))) if count > 0 else "[]"
+          print(f"Incremental diff: {len(glbs_by_base)} total GLB asset(s) in Hy_3d, {count} new/changed to sync, {len(glbs_by_base) - count} already identical in Open_Asset!")
+          if missing_bases:
+              print("Assets to sync:", ", ".join(missing_bases[:30]) + (" ..." if count > 30 else ""))
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"missing_count={count}\n")
+              fh.write(f"has_work={'true' if count > 0 else 'false'}\n")
+              fh.write(f"shard_count={shard_count}\n")
+              fh.write(f"shards_json={shards_json}\n")
+          PY
+
+      - name: Upload tiny incremental sync plan
+        if: steps.guard.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hy3d-sync-plan
+          path: sync_plan
+          retention-days: 1
+
   render-previews:
-    name: Render Previews Shard #${{ matrix.shard }}
+    name: Render New Previews Shard #${{ matrix.shard }}
     needs: guard-and-wait
-    if: needs.guard-and-wait.outputs.ready == 'true'
+    if: needs.guard-and-wait.outputs.ready == 'true' && needs.guard-and-wait.outputs.has_work == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       max-parallel: 6
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: ${{ fromJSON(needs.guard-and-wait.outputs.shards_json) }}
 
     steps:
-      - name: Sparse checkout Hy_3d scripts & download GLBs
-        uses: actions/checkout@v4
+      - name: Download tiny incremental sync plan
+        uses: actions/download-artifact@v4
         with:
-          path: factory
-          sparse-checkout: |
-            scripts
-            download
+          name: hy3d-sync-plan
+          path: sync_plan
 
-      - name: Sparse checkout Open_Asset preview renderer & metadata
+      - name: Blobless sparse checkout ONLY new GLBs from Hy_3d
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.guard-and-wait.outputs.shard_count }}
+        run: |
+          AUTH_HDR="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c http.extraHeader="$AUTH_HDR" clone --depth 1 --filter=blob:none --no-checkout --branch main "https://github.com/${GITHUB_REPOSITORY}.git" factory
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          idx = int(os.environ["SHARD_INDEX"])
+          cnt = int(os.environ["SHARD_COUNT"])
+          bases = [l.strip().lower() for l in Path("sync_plan/missing_bases.txt").read_text().splitlines() if l.strip()]
+          shard_bases = {b for i, b in enumerate(bases) if (i % cnt) == idx}
+          files = [l.strip() for l in Path("sync_plan/missing_files.txt").read_text().splitlines() if l.strip()]
+          patterns = ["/scripts/"]
+          for f in files:
+              if f.startswith("download/") and f.lower().endswith(".glb"):
+                  stem = Path(f).stem.lower()
+                  for suf in ("_hunyuan", "_sf3d", "_triposg"):
+                      if stem.endswith(suf):
+                          stem = stem[:-len(suf)]
+                          break
+                  if stem in shard_bases:
+                      patterns.append("/" + f)
+          Path("sparse_hy3d.txt").write_text("\n".join(patterns) + "\n", encoding="utf-8")
+          print(f"Shard {idx}/{cnt}: sparse-checking out {len(patterns)-1} new GLB file(s) (0 old GLBs downloaded).")
+          PY
+          git -C factory sparse-checkout init --no-cone
+          git -C factory sparse-checkout set --stdin < sparse_hy3d.txt
+          git -C factory -c http.extraHeader="$AUTH_HDR" checkout main
+
+      - name: Blobless sparse checkout Open_Asset preview renderer & metadata
         uses: actions/checkout@v4
         with:
           repository: wb-in/Open_Asset
           token: ${{ secrets.VAULT_TOKEN }}
           path: _vault
+          filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/render_preview.py
@@ -220,14 +369,15 @@ jobs:
       - name: Install preview render dependencies
         run: pip install --quiet numpy pillow
 
-      - name: Render shard previews across all CPU cores
+      - name: Render ONLY new shard previews across all CPU cores
         run: |
           python factory/scripts/hy3d_vault_sync.py \
             --factory-dir factory \
             --vault-dir _vault \
             --shard-index "${{ matrix.shard }}" \
-            --shard-count 6 \
+            --shard-count "${{ needs.guard-and-wait.outputs.shard_count }}" \
             --workers 0 \
+            --only-bases-file sync_plan/missing_bases.txt \
             --previews-out-dir preview_out
 
       - name: Upload shard preview artifact
@@ -239,33 +389,73 @@ jobs:
           retention-days: 1
 
   sync-and-cleanup:
-    name: Push Vault & 24h Cleanup
+    name: Push New Assets & 24h Cleanup
     needs: [guard-and-wait, render-previews]
-    if: always() && needs.guard-and-wait.result == 'success' && needs.guard-and-wait.outputs.ready == 'true'
+    if: always() && needs.guard-and-wait.result == 'success' && needs.guard-and-wait.outputs.ready == 'true' && (needs.guard-and-wait.outputs.has_work == 'true' || needs.guard-and-wait.outputs.allow_cleanup == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 180
 
     steps:
-      - name: Checkout Hy_3d (full history for exact 24h age check)
-        uses: actions/checkout@v4
+      - name: Download tiny incremental sync plan
+        uses: actions/download-artifact@v4
         with:
-          fetch-depth: 0
-          path: factory
-
-      - name: Checkout private Open_Asset vault
-        uses: actions/checkout@v4
-        with:
-          repository: wb-in/Open_Asset
-          token: ${{ secrets.VAULT_TOKEN }}
-          path: _vault
+          name: hy3d-sync-plan
+          path: sync_plan
 
       - name: Download parallel shard previews
+        if: needs.guard-and-wait.outputs.has_work == 'true'
         uses: actions/download-artifact@v4
         with:
           pattern: hy3d-previews-shard-*
           merge-multiple: true
           path: preview_cache
         continue-on-error: true
+
+      - name: Blobless sparse checkout Hy_3d (ONLY new assets, full history only for cleanup)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ALLOW_CLEANUP: ${{ needs.guard-and-wait.outputs.allow_cleanup }}
+        run: |
+          AUTH_HDR="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          if [ "$ALLOW_CLEANUP" = "true" ]; then
+            echo "Cleanup mode: cloning full commit timestamps (still skipping old GLB blobs via --filter=blob:none)."
+            git -c http.extraHeader="$AUTH_HDR" clone --filter=blob:none --branch main "https://github.com/${GITHUB_REPOSITORY}.git" factory
+          else
+            git -c http.extraHeader="$AUTH_HDR" clone --depth 1 --filter=blob:none --no-checkout --branch main "https://github.com/${GITHUB_REPOSITORY}.git" factory
+            python3 - <<'PY'
+            from pathlib import Path
+            files = [l.strip() for l in Path("sync_plan/missing_files.txt").read_text().splitlines() if l.strip()]
+            patterns = ["/scripts/"] + ["/" + f for f in files]
+            Path("sparse_hy3d_push.txt").write_text("\n".join(patterns) + "\n", encoding="utf-8")
+            print(f"Sparse-checking out ONLY {len(files)} new file(s) from Hy_3d (0 old GLBs downloaded).")
+            PY
+            git -C factory sparse-checkout init --no-cone
+            git -C factory sparse-checkout set --stdin < sparse_hy3d_push.txt
+            git -C factory -c http.extraHeader="$AUTH_HDR" checkout main
+          fi
+
+      - name: Blobless sparse checkout private Open_Asset (ONLY metadata + new folders, 0 old GLBs)
+        env:
+          VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
+        run: |
+          AUTH_HDR="Authorization: Basic $(printf 'x-access-token:%s' "$VAULT_TOKEN" | base64 -w0)"
+          git -c http.extraHeader="$AUTH_HDR" clone --depth 1 --filter=blob:none --no-checkout --branch main "https://github.com/wb-in/Open_Asset.git" _vault
+          python3 - <<'PY'
+          from pathlib import Path
+          bases = [l.strip() for l in Path("sync_plan/missing_bases.txt").read_text().splitlines() if l.strip()]
+          patterns = [
+              "/hy3d_assets/CATALOG.json",
+              "/hy3d_assets/README.md",
+              "/hy3d_assets/*/metadata.json",
+              "/scripts/render_preview.py",
+          ] + [f"/hy3d_assets/{b}/" for b in bases]
+          Path("sparse_vault.txt").write_text("\n".join(patterns) + "\n", encoding="utf-8")
+          print(f"Sparse-checking out Open_Asset metadata + {len(bases)} new/changed folder(s) (0 old GLBs downloaded).")
+          PY
+          git -C _vault sparse-checkout init --no-cone
+          git -C _vault sparse-checkout set --stdin < sparse_vault.txt
+          git -C _vault -c http.extraHeader="$AUTH_HDR" checkout main
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -275,37 +465,42 @@ jobs:
       - name: Install preview render dependencies
         run: pip install --quiet numpy pillow
 
-      - name: Archive Hy_3d source PNG, preview.jpg & GLB into Open_Asset/hy3d_assets/
+      - name: Archive ONLY new/changed assets into Open_Asset/hy3d_assets/
+        if: needs.guard-and-wait.outputs.has_work == 'true'
         env:
           INPUT_AGE: ${{ inputs.min_age_hours }}
         run: |
           AGE_HOURS="24"
           if [ -n "$INPUT_AGE" ]; then AGE_HOURS="$INPUT_AGE"; fi
-          echo "Archiving Hy_3d assets into Open_Asset/hy3d_assets/ (min_age_hours=$AGE_HOURS, using cached parallel previews)"
           python factory/scripts/hy3d_vault_sync.py \
             --factory-dir factory \
             --vault-dir _vault \
             --min-age-hours "$AGE_HOURS" \
+            --only-bases-file sync_plan/missing_bases.txt \
             --previews-cache-dir preview_cache \
             --workers 0
 
-      - name: Push backed-up assets, previews & metadata to Open_Asset (25s cooldown)
+      - name: Push ONLY new assets, previews & updated catalog to Open_Asset (25s cooldown)
+        if: needs.guard-and-wait.outputs.has_work == 'true'
         working-directory: _vault
+        env:
+          VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
         run: |
+          AUTH_HDR="Authorization: Basic $(printf 'x-access-token:%s' "$VAULT_TOKEN" | base64 -w0)"
           git config user.name "Tamal Mitra Bot"
           git config user.email "tamalmitra1@gmail.com"
           git add hy3d_assets/
           if ! git diff --cached --quiet; then
             sleep 25
-            git commit -m "Auto-archive Hy_3d source PNG, preview.jpg & GLB into hy3d_assets/"
+            git commit -m "Auto-archive new Hy_3d assets into hy3d_assets/ (incremental)"
             PUSHED=false
             for attempt in 1 2 3 4 5; do
-              if git push origin main; then
+              if git -c http.extraHeader="$AUTH_HDR" push origin main; then
                 PUSHED=true
                 break
               fi
               echo "Push rejected on attempt $attempt/5; rebasing onto latest Open_Asset main..."
-              git fetch origin main
+              git -c http.extraHeader="$AUTH_HDR" fetch origin main
               git rebase origin/main || { git rebase --abort; exit 1; }
               sleep 10
             done
@@ -328,7 +523,6 @@ jobs:
           python3 - <<'PY'
           import json
           import os
-          import sys
           import urllib.request
 
           repo = os.environ["GITHUB_REPOSITORY"]
@@ -384,11 +578,13 @@ jobs:
         run: |
           AGE_HOURS="24"
           if [ -n "$INPUT_AGE" ]; then AGE_HOURS="$INPUT_AGE"; fi
-          echo "Running safe 24h cleanup (min_age_hours=$AGE_HOURS)"
+          echo "Running safe 24h cleanup (min_age_hours=$AGE_HOURS) verified via Open_Asset Git Tree byte sizes"
           python factory/scripts/hy3d_vault_sync.py \
             --factory-dir factory \
             --vault-dir _vault \
             --min-age-hours "$AGE_HOURS" \
+            --only-bases-file sync_plan/missing_bases.txt \
+            --vault-tree-json sync_plan/vault_tree_sizes.json \
             --cleanup \
             --no-render
 

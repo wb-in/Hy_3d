@@ -1,4 +1,4 @@
-"""Hy_3d (Hunyuan3D-2mv-Turbo) -> Open_Asset/hy3d_assets/ parallel sync, preview renderer & safe 24h cleanup.
+"""Hy_3d (Hunyuan3D-2mv-Turbo) -> Open_Asset/hy3d_assets/ incremental sync, parallel preview renderer & safe 24h cleanup.
 
 Each archived asset folder inside wb-in/Open_Asset/hy3d_assets/<name>/ contains:
   - source.<ext>         Original input PNG/JPG/WEBP from Hy_3d/input/
@@ -6,9 +6,11 @@ Each archived asset folder inside wb-in/Open_Asset/hy3d_assets/<name>/ contains:
   - <name>_hunyuan.glb   Hunyuan3D-2mv-Turbo 3D geometry model
   - metadata.json        Engine, polygon counts, file sizes, timestamp, and credit
 
-Supports multi-core rendering (--workers N, default all CPU cores) and optional multi-VM
-sharding (--shard-index I --shard-count M --previews-out-dir DIR) plus instant cache reuse
-(--previews-cache-dir DIR) in the single-writer push job.
+Incremental optimizations:
+  - --only-bases-file PATH  Process only new/changed assets (skips already-synced folders).
+  - --vault-tree-json PATH  Verify Open_Asset byte sizes via Git Trees API JSON without downloading old GLB blobs.
+  - --workers N             Multi-core preview rendering (0 = all CPU cores).
+  - --shard-index/--shard-count/--previews-out-dir/--previews-cache-dir  Multi-VM preview sharding.
 
 Also rebuilds Open_Asset/hy3d_assets/CATALOG.json and Open_Asset/hy3d_assets/README.md.
 Leaves Open_Asset/assets/ (legacy SF3D) completely untouched.
@@ -56,6 +58,28 @@ def _resolve_workers(workers: int) -> int:
     if workers and workers > 0:
         return workers
     return max(1, os.cpu_count() or 1)
+
+
+def _load_only_bases(only_bases_file: Path | None) -> set[str] | None:
+    if only_bases_file is None or not only_bases_file.exists():
+        return None
+    return {
+        line.strip().lower()
+        for line in only_bases_file.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    }
+
+
+def _load_vault_tree_sizes(vault_tree_json: Path | None) -> dict[str, int] | None:
+    if vault_tree_json is None or not vault_tree_json.exists():
+        return None
+    try:
+        data = json.loads(vault_tree_json.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return {str(k): int(v) for k, v in data.items()}
+    except Exception as exc:
+        print(f"WARNING: Could not read vault tree sizes JSON ({exc}); falling back to local files.", flush=True)
+    return None
 
 
 def _render_preview_worker(task: tuple[str, str, str, str, str, int]) -> tuple[str, str, int, dict | None, str | None]:
@@ -190,6 +214,7 @@ def render_previews_shard(
     shard_index: int = 0,
     shard_count: int = 1,
     workers: int = 0,
+    only_bases: set[str] | None = None,
 ) -> int:
     """Render only missing/changed preview.jpg files for one shard into previews_out_dir."""
     scripts_dir = vault_dir / "scripts"
@@ -202,10 +227,12 @@ def render_previews_shard(
     if dl_dir.exists():
         for p in sorted(dl_dir.glob("*.glb")):
             base = asset_base_name(p.stem).lower()
+            if only_bases is not None and base not in only_bases:
+                continue
             glbs_by_base.setdefault(base, []).append(p)
 
-    all_bases = sorted(glbs_by_base.keys())
-    shard_bases = [b for i, b in enumerate(all_bases) if (i % shard_count) == shard_index]
+    all_bases = sorted(only_bases) if only_bases is not None else sorted(glbs_by_base.keys())
+    shard_bases = [b for i, b in enumerate(all_bases) if (i % shard_count) == shard_index and b in glbs_by_base]
     tasks: list[tuple[str, str, str, str, str, int]] = []
 
     for base in shard_bases:
@@ -257,7 +284,12 @@ def backup_hy3d_from_factory(
     render_missing: bool = True,
     workers: int = 0,
     previews_cache_dir: Path | None = None,
+    only_bases: set[str] | None = None,
 ) -> dict[str, dict]:
+    if only_bases is not None and not only_bases:
+        print("Incremental check: 0 new/changed asset(s) to archive — skipping vault writes.", flush=True)
+        return {}
+
     scripts_dir = vault_dir / "scripts"
     scripts_s = str(scripts_dir) if scripts_dir.is_dir() else ""
 
@@ -270,12 +302,17 @@ def backup_hy3d_from_factory(
     if inp_dir.exists():
         for p in sorted(inp_dir.iterdir()):
             if p.is_file() and p.suffix.lower() in SOURCE_EXTS:
-                sources[p.stem.lower()] = p
+                base = p.stem.lower()
+                if only_bases is not None and base not in only_bases:
+                    continue
+                sources[base] = p
 
     glbs_by_base: dict[str, list[Path]] = {}
     if dl_dir.exists():
         for p in sorted(dl_dir.glob("*.glb")):
             base = asset_base_name(p.stem).lower()
+            if only_bases is not None and base not in only_bases:
+                continue
             glbs_by_base.setdefault(base, []).append(p)
 
     all_bases = sorted(glbs_by_base.keys())
@@ -388,19 +425,26 @@ def backup_hy3d_from_factory(
         rec["meta_file"].write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
         archived[base] = meta
 
-    total = rebuild_catalog_and_readme(vault_dir)
-    print(f"hy3d_assets synced: {len(archived)} active folder(s), catalog total = {total}", flush=True)
+    if archived:
+        total = rebuild_catalog_and_readme(vault_dir)
+        print(f"hy3d_assets synced: {len(archived)} updated folder(s), catalog total = {total}", flush=True)
+    else:
+        print("hy3d_assets already up to date (0 changed folders).", flush=True)
     return archived
 
 
-def _is_verified_in_hy3d_vault(vault_dir: Path, base: str, rel_file: Path, kind: str) -> bool:
-    folder = vault_dir / VAULT_SUBDIR / base
-    if not folder.is_dir():
-        return False
-    if kind == "glb":
-        copy = folder / rel_file.name
-        return copy.exists() and copy.stat().st_size == rel_file.stat().st_size
-    copy = folder / f"source{rel_file.suffix.lower()}"
+def _is_verified_in_hy3d_vault(
+    vault_dir: Path,
+    base: str,
+    rel_file: Path,
+    kind: str,
+    vault_tree_sizes: dict[str, int] | None = None,
+) -> bool:
+    target_name = rel_file.name if kind == "glb" else f"source{rel_file.suffix.lower()}"
+    rel_key = f"{VAULT_SUBDIR}/{base}/{target_name}"
+    if vault_tree_sizes is not None and rel_key in vault_tree_sizes:
+        return vault_tree_sizes[rel_key] == rel_file.stat().st_size
+    copy = vault_dir / rel_key
     return copy.exists() and copy.stat().st_size == rel_file.stat().st_size
 
 
@@ -408,6 +452,7 @@ def cleanup_factory_older_than(
     factory_dir: Path,
     vault_dir: Path,
     min_age_hours: float = 24.0,
+    vault_tree_sizes: dict[str, int] | None = None,
 ) -> list[str]:
     """Delete ONLY files >= min_age_hours old AND byte-size verified in Open_Asset/hy3d_assets/."""
     now = time.time()
@@ -426,7 +471,7 @@ def cleanup_factory_older_than(
             if age_s < cutoff:
                 print(f"  [keep] download/{g.name} (age {age_s / 3600:.1f}h < {min_age_hours:.0f}h)")
                 continue
-            if not _is_verified_in_hy3d_vault(vault_dir, base, g, "glb"):
+            if not _is_verified_in_hy3d_vault(vault_dir, base, g, "glb", vault_tree_sizes):
                 print(f"  [SAFEGUARD] download/{g.name} NOT verified in {VAULT_SUBDIR}/ — refusing to delete!")
                 continue
             g.unlink()
@@ -449,7 +494,7 @@ def cleanup_factory_older_than(
             if age_s < cutoff:
                 print(f"  [keep] input/{s.name} (age {age_s / 3600:.1f}h < {min_age_hours:.0f}h)")
                 continue
-            if not _is_verified_in_hy3d_vault(vault_dir, base, s, "source"):
+            if not _is_verified_in_hy3d_vault(vault_dir, base, s, "source", vault_tree_sizes):
                 print(f"  [SAFEGUARD] input/{s.name} NOT verified in {VAULT_SUBDIR}/ — refusing to delete!")
                 continue
             s.unlink()
@@ -505,7 +550,12 @@ def main() -> int:
     ap.add_argument("--shard-count", type=int, default=1)
     ap.add_argument("--previews-out-dir", type=Path, default=None)
     ap.add_argument("--previews-cache-dir", type=Path, default=None)
+    ap.add_argument("--only-bases-file", type=Path, default=None)
+    ap.add_argument("--vault-tree-json", type=Path, default=None)
     args = ap.parse_args()
+
+    only_bases = _load_only_bases(args.only_bases_file)
+    vault_tree_sizes = _load_vault_tree_sizes(args.vault_tree_json)
 
     if args.previews_out_dir is not None:
         if args.shard_count < 1 or not (0 <= args.shard_index < args.shard_count):
@@ -517,6 +567,7 @@ def main() -> int:
             shard_index=args.shard_index,
             shard_count=args.shard_count,
             workers=args.workers,
+            only_bases=only_bases,
         )
         return 0
 
@@ -526,9 +577,15 @@ def main() -> int:
         render_missing=not args.no_render,
         workers=args.workers,
         previews_cache_dir=args.previews_cache_dir,
+        only_bases=only_bases,
     )
     if args.cleanup:
-        removed = cleanup_factory_older_than(args.factory_dir, args.vault_dir, args.min_age_hours)
+        removed = cleanup_factory_older_than(
+            args.factory_dir,
+            args.vault_dir,
+            args.min_age_hours,
+            vault_tree_sizes=vault_tree_sizes,
+        )
         if removed:
             sync_factory_models_json(args.factory_dir, repo_slug="wb-in/Hy_3d")
             print(f"Safely cleared {len(removed)} verified file(s) from wb-in/Hy_3d.")
