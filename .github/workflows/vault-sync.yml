@@ -244,7 +244,11 @@ jobs:
               if path.startswith("input/"):
                   p = Path(path)
                   if p.suffix.lower() in SOURCE_EXTS and "/" not in path[len("input/"):]:
-                      sources[p.stem.lower()] = (path, sz, p.suffix.lower())
+                      stem_l = p.stem.lower()
+                      if stem_l.endswith(("__left", "__right", "__back")):
+                          continue
+                      sbase = stem_l[:-len("__front")] if stem_l.endswith("__front") else stem_l
+                      sources[sbase] = (path, sz, p.suffix.lower())
               elif path.startswith("download/") and path.lower().endswith(".glb") and "/" not in path[len("download/"):]:
                   p = Path(path)
                   b = base_name(p.stem)
