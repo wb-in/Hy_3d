@@ -430,12 +430,12 @@ jobs:
           else
             git -c http.extraHeader="$AUTH_HDR" clone --depth 1 --filter=blob:none --no-checkout --branch main "https://github.com/${GITHUB_REPOSITORY}.git" factory
             python3 - <<'PY'
-            from pathlib import Path
-            files = [l.strip() for l in Path("sync_plan/missing_files.txt").read_text().splitlines() if l.strip()]
-            patterns = ["/scripts/"] + ["/" + f for f in files]
-            Path("sparse_hy3d_push.txt").write_text("\n".join(patterns) + "\n", encoding="utf-8")
-            print(f"Sparse-checking out ONLY {len(files)} new file(s) from Hy_3d (0 old GLBs downloaded).")
-            PY
+          from pathlib import Path
+          files = [l.strip() for l in Path("sync_plan/missing_files.txt").read_text().splitlines() if l.strip()]
+          patterns = ["/scripts/"] + ["/" + f for f in files]
+          Path("sparse_hy3d_push.txt").write_text("\n".join(patterns) + "\n", encoding="utf-8")
+          print(f"Sparse-checking out ONLY {len(files)} new file(s) from Hy_3d (0 old GLBs downloaded).")
+          PY
             git -C factory sparse-checkout init --no-cone
             git -C factory sparse-checkout set --stdin < sparse_hy3d_push.txt
             git -C factory -c http.extraHeader="$AUTH_HDR" checkout main
