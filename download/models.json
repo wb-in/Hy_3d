@@ -1738,6 +1738,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/204_wooden_chair_hunyuan.glb"
     },
     {
+      "id": "205_shop_counter_hunyuan.glb",
+      "filename": "205_shop_counter_hunyuan.glb",
+      "name": "205_shop_counter",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 4342940,
+      "updatedAt": null,
+      "modelUrl": "download/205_shop_counter_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/205_shop_counter_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/205_shop_counter_hunyuan.glb",
+      "thumbUrl": "input/205_shop_counter.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/205_shop_counter.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/205_shop_counter_hunyuan.glb"
+    },
+    {
       "id": "206_empty_wooden_shelf_hunyuan.glb",
       "filename": "206_empty_wooden_shelf_hunyuan.glb",
       "name": "206_empty_wooden_shelf",
@@ -1864,6 +1878,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/214_wooden_water_bucket_hunyuan.glb"
     },
     {
+      "id": "215_cooking_pot_stand_hunyuan.glb",
+      "filename": "215_cooking_pot_stand_hunyuan.glb",
+      "name": "215_cooking_pot_stand",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7522412,
+      "updatedAt": null,
+      "modelUrl": "download/215_cooking_pot_stand_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/215_cooking_pot_stand_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/215_cooking_pot_stand_hunyuan.glb",
+      "thumbUrl": "input/215_cooking_pot_stand.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/215_cooking_pot_stand.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/215_cooking_pot_stand_hunyuan.glb"
+    },
+    {
       "id": "216_cheese_wheel_wedge_hunyuan.glb",
       "filename": "216_cheese_wheel_wedge_hunyuan.glb",
       "name": "216_cheese_wheel_wedge",
@@ -1904,6 +1932,20 @@
       "thumbUrl": "input/218_produce_stall.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/218_produce_stall.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/218_produce_stall_hunyuan.glb"
+    },
+    {
+      "id": "219_trader_stall_hides_ore_hunyuan.glb",
+      "filename": "219_trader_stall_hides_ore_hunyuan.glb",
+      "name": "219_trader_stall_hides_ore",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 14213240,
+      "updatedAt": null,
+      "modelUrl": "download/219_trader_stall_hides_ore_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/219_trader_stall_hides_ore_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/219_trader_stall_hides_ore_hunyuan.glb",
+      "thumbUrl": "input/219_trader_stall_hides_ore.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/219_trader_stall_hides_ore.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/219_trader_stall_hides_ore_hunyuan.glb"
     },
     {
       "id": "21_crystal_slime_hunyuan.glb",
@@ -2004,6 +2046,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/225_sign_potion_flask_hunyuan.glb"
     },
     {
+      "id": "226_sign_store_coin_hunyuan.glb",
+      "filename": "226_sign_store_coin_hunyuan.glb",
+      "name": "226_sign_store_coin",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 3319052,
+      "updatedAt": null,
+      "modelUrl": "download/226_sign_store_coin_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/226_sign_store_coin_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/226_sign_store_coin_hunyuan.glb",
+      "thumbUrl": "input/226_sign_store_coin.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/226_sign_store_coin.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/226_sign_store_coin_hunyuan.glb"
+    },
+    {
       "id": "227_sign_guild_crest_hunyuan.glb",
       "filename": "227_sign_guild_crest_hunyuan.glb",
       "name": "227_sign_guild_crest",
@@ -2074,6 +2130,34 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/231_ancient_hollow_tree_hunyuan.glb"
     },
     {
+      "id": "232_fallen_mossy_log_hunyuan.glb",
+      "filename": "232_fallen_mossy_log_hunyuan.glb",
+      "name": "232_fallen_mossy_log",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 5916644,
+      "updatedAt": null,
+      "modelUrl": "download/232_fallen_mossy_log_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/232_fallen_mossy_log_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/232_fallen_mossy_log_hunyuan.glb",
+      "thumbUrl": "input/232_fallen_mossy_log.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/232_fallen_mossy_log.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/232_fallen_mossy_log_hunyuan.glb"
+    },
+    {
+      "id": "233_boulder_cluster_large_hunyuan.glb",
+      "filename": "233_boulder_cluster_large_hunyuan.glb",
+      "name": "233_boulder_cluster_large",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7798408,
+      "updatedAt": null,
+      "modelUrl": "download/233_boulder_cluster_large_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/233_boulder_cluster_large_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/233_boulder_cluster_large_hunyuan.glb",
+      "thumbUrl": "input/233_boulder_cluster_large.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/233_boulder_cluster_large.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/233_boulder_cluster_large_hunyuan.glb"
+    },
+    {
       "id": "234_mossy_cliff_rock_hunyuan.glb",
       "filename": "234_mossy_cliff_rock_hunyuan.glb",
       "name": "234_mossy_cliff_rock",
@@ -2100,6 +2184,20 @@
       "thumbUrl": "input/235_forest_berry_bush.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/235_forest_berry_bush.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/235_forest_berry_bush_hunyuan.glb"
+    },
+    {
+      "id": "236_forest_grass_clump_hunyuan.glb",
+      "filename": "236_forest_grass_clump_hunyuan.glb",
+      "name": "236_forest_grass_clump",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 19307712,
+      "updatedAt": null,
+      "modelUrl": "download/236_forest_grass_clump_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/236_forest_grass_clump_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/236_forest_grass_clump_hunyuan.glb",
+      "thumbUrl": "input/236_forest_grass_clump.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/236_forest_grass_clump.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/236_forest_grass_clump_hunyuan.glb"
     },
     {
       "id": "238_river_waterfall_ledge_hunyuan.glb",
@@ -2144,6 +2242,34 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/23_baby_red_wyvern_hunyuan.glb"
     },
     {
+      "id": "240_wooden_forest_dock_hunyuan.glb",
+      "filename": "240_wooden_forest_dock_hunyuan.glb",
+      "name": "240_wooden_forest_dock",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 6511856,
+      "updatedAt": null,
+      "modelUrl": "download/240_wooden_forest_dock_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/240_wooden_forest_dock_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/240_wooden_forest_dock_hunyuan.glb",
+      "thumbUrl": "input/240_wooden_forest_dock.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/240_wooden_forest_dock.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/240_wooden_forest_dock_hunyuan.glb"
+    },
+    {
+      "id": "241_alpha_forest_stag_hunyuan.glb",
+      "filename": "241_alpha_forest_stag_hunyuan.glb",
+      "name": "241_alpha_forest_stag",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 4576888,
+      "updatedAt": null,
+      "modelUrl": "download/241_alpha_forest_stag_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/241_alpha_forest_stag_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/241_alpha_forest_stag_hunyuan.glb",
+      "thumbUrl": "input/241_alpha_forest_stag.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/241_alpha_forest_stag.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/241_alpha_forest_stag_hunyuan.glb"
+    },
+    {
       "id": "242_armored_tusked_boar_hunyuan.glb",
       "filename": "242_armored_tusked_boar_hunyuan.glb",
       "name": "242_armored_tusked_boar",
@@ -2156,6 +2282,20 @@
       "thumbUrl": "input/242_armored_tusked_boar.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/242_armored_tusked_boar.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/242_armored_tusked_boar_hunyuan.glb"
+    },
+    {
+      "id": "243_timber_grizzly_beast_hunyuan.glb",
+      "filename": "243_timber_grizzly_beast_hunyuan.glb",
+      "name": "243_timber_grizzly_beast",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 9923252,
+      "updatedAt": null,
+      "modelUrl": "download/243_timber_grizzly_beast_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/243_timber_grizzly_beast_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/243_timber_grizzly_beast_hunyuan.glb",
+      "thumbUrl": "input/243_timber_grizzly_beast.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/243_timber_grizzly_beast.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/243_timber_grizzly_beast_hunyuan.glb"
     },
     {
       "id": "24_golden_phoenix_owl_hunyuan.glb",
