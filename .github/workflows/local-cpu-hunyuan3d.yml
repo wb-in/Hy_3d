@@ -203,15 +203,34 @@ jobs:
           pending = []
           skipped = []
 
+          MV_SUFS = ("__front", "__left", "__right", "__back")
+          def mv_base(stem: str):
+              low = stem.lower()
+              for suf in MV_SUFS:
+                  if low.endswith(suf) and len(stem) > len(suf):
+                      return stem[:-len(suf)]
+              return None
+
           if not cache_only and inp.exists():
+              mv_groups = {}
               for p in sorted(inp.iterdir()):
                   if not p.is_file() or p.suffix.lower() not in EXTS:
                       continue
-                  out_glb = dl / f"{p.stem}_hunyuan.glb"
+                  mb = mv_base(p.stem)
+                  if mb is not None:
+                      mv_groups.setdefault(mb, []).append(p.name)
+                  else:
+                      out_glb = dl / f"{p.stem}_hunyuan.glb"
+                      if not force and valid_glb(out_glb):
+                          skipped.append(p.name)
+                          continue
+                      pending.append({"file": p.name, "files": [p.name], "stem": p.stem})
+              for mb, fnames in sorted(mv_groups.items()):
+                  out_glb = dl / f"{mb}_hunyuan.glb"
                   if not force and valid_glb(out_glb):
-                      skipped.append(p.name)
+                      skipped.append(mb)
                       continue
-                  pending.append({"file": p.name, "stem": p.stem})
+                  pending.append({"file": fnames[0], "files": sorted(fnames), "stem": mb})
 
           wave_items = pending[:wave_cap]
           remaining_after = len(pending) - len(wave_items)
@@ -223,12 +242,14 @@ jobs:
               for i, it in enumerate(wave_items):
                   buckets[i % num_vms].append(it)
               for slot_idx, bucket in enumerate(buckets, 1):
+                  all_files = [fn for x in bucket for fn in x["files"]]
                   slots.append({
                       "slot": slot_idx,
                       "artifact": f"hy3d-slot{slot_idx:02d}",
                       "count": len(bucket),
                       "label": f"{len(bucket)} model{'s' if len(bucket) != 1 else ''}",
                       "files": [x["file"] for x in bucket],
+                      "copyFiles": all_files,
                       "stems": [x["stem"] for x in bucket],
                   })
 
@@ -493,13 +514,14 @@ jobs:
           in_dir.mkdir(parents=True, exist_ok=True)
           out_dir.mkdir(parents=True, exist_ok=True)
 
-          for fname in slot["files"]:
+          copy_list = slot.get("copyFiles") or slot["files"]
+          for fname in copy_list:
               src = Path("input") / fname
               if not src.is_file():
                   raise FileNotFoundError(f"Assigned input file missing: {src}")
               shutil.copy2(src, in_dir / src.name)
 
-          print(f"[slot #{slot['slot']}] Isolated {len(slot['files'])} image(s): {slot['files']}", flush=True)
+          print(f"[slot #{slot['slot']}] Isolated {len(copy_list)} image(s) for {len(slot['stems'])} model(s): {copy_list}", flush=True)
           PY
 
       - name: Generate assigned batch with Hunyuan3D-2mv-Turbo (graceful 75m cap)
@@ -867,10 +889,25 @@ jobs:
           exts = {".png", ".jpg", ".jpeg", ".webp"}
           inp = Path("input")
           dl = Path("download")
-          remaining = [
-              p.name for p in sorted(inp.iterdir())
-              if p.is_file() and p.suffix.lower() in exts and not valid_glb(dl / f"{p.stem}_hunyuan.glb")
-          ] if inp.exists() else []
+          mv_sufs = ("__front", "__left", "__right", "__back")
+          def logical_stem(stem: str) -> str:
+              low = stem.lower()
+              for suf in mv_sufs:
+                  if low.endswith(suf) and len(stem) > len(suf):
+                      return stem[:-len(suf)]
+              return stem
+          rem_seen = set()
+          remaining = []
+          if inp.exists():
+              for p in sorted(inp.iterdir()):
+                  if not p.is_file() or p.suffix.lower() not in exts:
+                      continue
+                  ls = logical_stem(p.stem)
+                  if ls in rem_seen:
+                      continue
+                  rem_seen.add(ls)
+                  if not valid_glb(dl / f"{ls}_hunyuan.glb"):
+                      remaining.append(ls)
 
           print(f"[auto-chain] madeProgress={made_progress}, slowSkippedSlots={slow_skipped_slots}, remaining={len(remaining)}, wave={attempt + 1}/{max_waves}, zeroProgressRerolls={rerolls}/6")
           if not remaining:
