@@ -1794,6 +1794,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/208_wooden_fence_piece_hunyuan.glb"
     },
     {
+      "id": "209_bread_loaf_hunyuan.glb",
+      "filename": "209_bread_loaf_hunyuan.glb",
+      "name": "209_bread_loaf",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7547996,
+      "updatedAt": null,
+      "modelUrl": "download/209_bread_loaf_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/209_bread_loaf_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/209_bread_loaf_hunyuan.glb",
+      "thumbUrl": "input/209_bread_loaf.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/209_bread_loaf.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/209_bread_loaf_hunyuan.glb"
+    },
+    {
       "id": "20_golden_griffin_hunyuan.glb",
       "filename": "20_golden_griffin_hunyuan.glb",
       "name": "20_golden_griffin",
@@ -2198,6 +2212,20 @@
       "thumbUrl": "input/236_forest_grass_clump.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/236_forest_grass_clump.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/236_forest_grass_clump_hunyuan.glb"
+    },
+    {
+      "id": "237_river_bank_stones_hunyuan.glb",
+      "filename": "237_river_bank_stones_hunyuan.glb",
+      "name": "237_river_bank_stones",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 4588864,
+      "updatedAt": null,
+      "modelUrl": "download/237_river_bank_stones_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/237_river_bank_stones_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/237_river_bank_stones_hunyuan.glb",
+      "thumbUrl": "input/237_river_bank_stones.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/237_river_bank_stones.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/237_river_bank_stones_hunyuan.glb"
     },
     {
       "id": "238_river_waterfall_ledge_hunyuan.glb",
