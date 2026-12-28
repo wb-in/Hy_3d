@@ -282,7 +282,7 @@ def split_turnaround_sheet_views(img: Image.Image, image_name: str = "") -> dict
                 if len(ys) < 100:
                     continue
                 px0, px1 = int(xs_fg.min()), int(xs_fg.max()) + 1
-                py0, py1 = int(ys.min()), int(ys_fg.max()) + 1
+                py0, py1 = int(ys.min()), int(ys.max()) + 1
                 pad = max(12, int(max(px1 - px0, py1 - py0) * 0.08))
                 side = max(px1 - px0, py1 - py0) + 2 * pad
                 canvas_mode = "RGBA" if img.mode == "RGBA" else "RGB"
