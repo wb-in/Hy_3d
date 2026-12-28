@@ -2396,6 +2396,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/247_hq_royal_knight_armor_mv_sheet_hunyuan.glb"
     },
     {
+      "id": "248_hq_arcane_war_golem_mv_sheet_hunyuan.glb",
+      "filename": "248_hq_arcane_war_golem_mv_sheet_hunyuan.glb",
+      "name": "248_hq_arcane_war_golem_mv_sheet",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 12991100,
+      "updatedAt": null,
+      "modelUrl": "download/248_hq_arcane_war_golem_mv_sheet_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/248_hq_arcane_war_golem_mv_sheet_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/248_hq_arcane_war_golem_mv_sheet_hunyuan.glb",
+      "thumbUrl": "input/248_hq_arcane_war_golem_mv_sheet.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/248_hq_arcane_war_golem_mv_sheet.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/248_hq_arcane_war_golem_mv_sheet_hunyuan.glb"
+    },
+    {
       "id": "24_golden_phoenix_owl_hunyuan.glb",
       "filename": "24_golden_phoenix_owl_hunyuan.glb",
       "name": "24_golden_phoenix_owl",
