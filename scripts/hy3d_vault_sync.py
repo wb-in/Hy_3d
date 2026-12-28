@@ -302,7 +302,11 @@ def backup_hy3d_from_factory(
     if inp_dir.exists():
         for p in sorted(inp_dir.iterdir()):
             if p.is_file() and p.suffix.lower() in SOURCE_EXTS:
-                base = p.stem.lower()
+                stem_l = p.stem.lower()
+                is_mv_front = stem_l.endswith("__front")
+                if stem_l.endswith(("__left", "__right", "__back")):
+                    continue
+                base = stem_l[:-len("__front")] if is_mv_front else stem_l
                 if only_bases is not None and base not in only_bases:
                     continue
                 sources[base] = p
@@ -482,7 +486,12 @@ def cleanup_factory_older_than(
         for s in sorted(inp_dir.iterdir()):
             if not s.is_file() or s.suffix.lower() not in SOURCE_EXTS:
                 continue
-            base = s.stem.lower()
+            stem_l = s.stem.lower()
+            base = stem_l
+            for suf in ("__front", "__left", "__right", "__back"):
+                if stem_l.endswith(suf) and len(stem_l) > len(suf):
+                    base = stem_l[:-len(suf)]
+                    break
             if base in remaining_bases:
                 print(f"  [keep] input/{s.name} (still has active GLB in download/)")
                 continue
