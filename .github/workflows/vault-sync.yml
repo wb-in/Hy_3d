@@ -221,6 +221,12 @@ jobs:
           hy_repo = os.environ["GITHUB_REPOSITORY"]
           hy_tree = get_tree(hy_repo, os.environ["GITHUB_TOKEN"])
           vault_tree = get_tree("wb-in/Open_Asset", os.environ["VAULT_TOKEN"])
+          if hy_tree.get("truncated") or vault_tree.get("truncated"):
+              raise SystemExit(
+                  f"ERROR: Git Trees API response was truncated "
+                  f"(hy_truncated={hy_tree.get('truncated')}, vault_truncated={vault_tree.get('truncated')}). "
+                  "Refusing to run partial incremental diff."
+              )
 
           # Map exact byte sizes already inside Open_Asset/hy3d_assets/
           vault_sizes = {}
@@ -501,7 +507,7 @@ jobs:
               fi
               echo "Push rejected on attempt $attempt/5; rebasing onto latest Open_Asset main..."
               git -c http.extraHeader="$AUTH_HDR" fetch origin main
-              git rebase origin/main || { git rebase --abort; exit 1; }
+              git -c http.extraHeader="$AUTH_HDR" rebase origin/main || { git rebase --abort; exit 1; }
               sleep 10
             done
             if [ "$PUSHED" != "true" ]; then
@@ -591,15 +597,18 @@ jobs:
       - name: Push safe 24h cleanup to Hy_3d (25s cooldown)
         if: steps.cleanup_guard.outputs.safe_to_clean == 'true'
         working-directory: factory
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          AUTH_HDR="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A input/ download/
           if ! git diff --cached --quiet; then
             sleep 25
             git commit -m "Auto-clear verified assets older than 24h [skip ci]"
-            git pull --rebase --autostash origin main || true
-            git push origin main
+            git -c http.extraHeader="$AUTH_HDR" pull --rebase --autostash origin main || { git rebase --abort 2>/dev/null || true; exit 1; }
+            git -c http.extraHeader="$AUTH_HDR" push origin main
           else
             echo "No Hy_3d files eligible for 24h cleanup."
           fi
