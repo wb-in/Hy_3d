@@ -2102,6 +2102,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/228_wood_signpost_blank_hunyuan.glb"
     },
     {
+      "id": "229_tall_redwood_pine_hunyuan.glb",
+      "filename": "229_tall_redwood_pine_hunyuan.glb",
+      "name": "229_tall_redwood_pine",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7266248,
+      "updatedAt": null,
+      "modelUrl": "download/229_tall_redwood_pine_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/229_tall_redwood_pine_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/229_tall_redwood_pine_hunyuan.glb",
+      "thumbUrl": "input/229_tall_redwood_pine.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/229_tall_redwood_pine.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/229_tall_redwood_pine_hunyuan.glb"
+    },
+    {
       "id": "22_mushroom_sprite_hunyuan.glb",
       "filename": "22_mushroom_sprite_hunyuan.glb",
       "name": "22_mushroom_sprite",
@@ -2324,6 +2338,20 @@
       "thumbUrl": "input/243_timber_grizzly_beast.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/243_timber_grizzly_beast.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/243_timber_grizzly_beast_hunyuan.glb"
+    },
+    {
+      "id": "244_shadow_forest_lynx_hunyuan.glb",
+      "filename": "244_shadow_forest_lynx_hunyuan.glb",
+      "name": "244_shadow_forest_lynx",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 6705152,
+      "updatedAt": null,
+      "modelUrl": "download/244_shadow_forest_lynx_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/244_shadow_forest_lynx_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/244_shadow_forest_lynx_hunyuan.glb",
+      "thumbUrl": "input/244_shadow_forest_lynx.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/244_shadow_forest_lynx.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/244_shadow_forest_lynx_hunyuan.glb"
     },
     {
       "id": "24_golden_phoenix_owl_hunyuan.glb",
