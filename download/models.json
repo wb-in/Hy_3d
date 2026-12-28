@@ -2354,6 +2354,48 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/244_shadow_forest_lynx_hunyuan.glb"
     },
     {
+      "id": "245_hq_village_cottage_mv_sheet_hunyuan.glb",
+      "filename": "245_hq_village_cottage_mv_sheet_hunyuan.glb",
+      "name": "245_hq_village_cottage_mv_sheet",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 17689184,
+      "updatedAt": null,
+      "modelUrl": "download/245_hq_village_cottage_mv_sheet_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/245_hq_village_cottage_mv_sheet_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/245_hq_village_cottage_mv_sheet_hunyuan.glb",
+      "thumbUrl": "input/245_hq_village_cottage_mv_sheet.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/245_hq_village_cottage_mv_sheet.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/245_hq_village_cottage_mv_sheet_hunyuan.glb"
+    },
+    {
+      "id": "246_hq_market_stall_mv_sheet_hunyuan.glb",
+      "filename": "246_hq_market_stall_mv_sheet_hunyuan.glb",
+      "name": "246_hq_market_stall_mv_sheet",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 16569588,
+      "updatedAt": null,
+      "modelUrl": "download/246_hq_market_stall_mv_sheet_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/246_hq_market_stall_mv_sheet_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/246_hq_market_stall_mv_sheet_hunyuan.glb",
+      "thumbUrl": "input/246_hq_market_stall_mv_sheet.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/246_hq_market_stall_mv_sheet.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/246_hq_market_stall_mv_sheet_hunyuan.glb"
+    },
+    {
+      "id": "247_hq_royal_knight_armor_mv_sheet_hunyuan.glb",
+      "filename": "247_hq_royal_knight_armor_mv_sheet_hunyuan.glb",
+      "name": "247_hq_royal_knight_armor_mv_sheet",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 10099884,
+      "updatedAt": null,
+      "modelUrl": "download/247_hq_royal_knight_armor_mv_sheet_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/247_hq_royal_knight_armor_mv_sheet_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/247_hq_royal_knight_armor_mv_sheet_hunyuan.glb",
+      "thumbUrl": "input/247_hq_royal_knight_armor_mv_sheet.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/247_hq_royal_knight_armor_mv_sheet.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/247_hq_royal_knight_armor_mv_sheet_hunyuan.glb"
+    },
+    {
       "id": "24_golden_phoenix_owl_hunyuan.glb",
       "filename": "24_golden_phoenix_owl_hunyuan.glb",
       "name": "24_golden_phoenix_owl",
