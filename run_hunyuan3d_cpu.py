@@ -539,6 +539,39 @@ def refine_geometry(mesh, max_faces: int = 0):
     return mesh
 
 
+MV_VIEW_SUFFIXES = ("__front", "__left", "__right", "__back")
+
+
+def parse_mv_view(stem: str) -> tuple[str, str] | None:
+    """Return (base_stem, view_tag) for '<base>__front|left|right|back', else None."""
+    low = stem.lower()
+    for suf in MV_VIEW_SUFFIXES:
+        if low.endswith(suf) and len(stem) > len(suf):
+            return stem[:-len(suf)], suf[2:]
+    return None
+
+
+def collect_input_jobs(input_dir: Path) -> list[tuple[str, dict[str, Path] | None, Path]]:
+    """Return sorted list of (output_stem, mv_view_paths_or_None, primary_path)."""
+    if not input_dir.exists():
+        return []
+    singles: list[tuple[str, dict[str, Path] | None, Path]] = []
+    mv_groups: dict[str, dict[str, Path]] = {}
+    for p in sorted(input_dir.iterdir()):
+        if not p.is_file() or p.suffix.lower() not in SUPPORTED_EXTENSIONS:
+            continue
+        parsed = parse_mv_view(p.stem)
+        if parsed is not None:
+            base, view_tag = parsed
+            mv_groups.setdefault(base, {})[view_tag] = p
+        else:
+            singles.append((p.stem, None, p))
+    for base, views in sorted(mv_groups.items()):
+        primary = views.get("front") or views[sorted(views.keys())[0]]
+        singles.append((base, views, primary))
+    return sorted(singles, key=lambda item: item[0].lower())
+
+
 def collect_images(input_dir: Path) -> list[Path]:
     if not input_dir.exists():
         return []
@@ -684,8 +717,8 @@ def main() -> int:
         print("[cache-only] All Hunyuan3D-2mv-Turbo data cached & verified. Exiting cleanly.")
         return 0
 
-    images = collect_images(input_dir)
-    if not images:
+    jobs = collect_input_jobs(input_dir)
+    if not jobs:
         print(f"No supported images found in {input_dir}/.")
         return 0
 
@@ -703,9 +736,9 @@ def main() -> int:
 
     resume_state_path = models_root / "resume_state.json"
     skipped_names: list[str] = []
-    pending: list[tuple[Path, Path]] = []
-    for img_path in images:
-        out_path = output_dir / f"{img_path.stem}_hunyuan.glb"
+    pending: list[tuple[Path, Path, dict[str, Path] | None]] = []
+    for out_stem, mv_views, img_path in jobs:
+        out_path = output_dir / f"{out_stem}_hunyuan.glb"
         if out_path.exists() and not force_rebuild:
             if is_valid_glb(out_path):
                 print(f"[skip] {out_path} already exists and is valid GLB (set force_rebuild=true to regenerate).", flush=True)
@@ -713,7 +746,7 @@ def main() -> int:
                 continue
             print(f"[repair] Removing corrupt/incomplete GLB before regenerating: {out_path}", flush=True)
             out_path.unlink(missing_ok=True)
-        pending.append((img_path, out_path))
+        pending.append((img_path, out_path, mv_views))
 
     resume_state: dict = {
         "completed": [],
@@ -730,10 +763,23 @@ def main() -> int:
 
     # Step 1: Prepare & remove backgrounds BEFORE importing PyTorch (avoids ONNX Runtime / OpenMP thread deadlocks & saves RAM)
     prepared_views_map: dict[Path, dict[str, Image.Image]] = {}
-    for img_path, _out_path in pending:
-        raw_views = prepare_views(img_path, remove_bg=False, crop_sheet_views=crop_sheet_views, rembg_session=None)
+    for img_path, out_path, mv_views in pending:
+        if mv_views is not None:
+            raw_views: dict[str, Image.Image] = {}
+            for view_tag in ("front", "left", "right", "back"):
+                vp = mv_views.get(view_tag)
+                if vp is not None:
+                    with Image.open(vp) as opened:
+                        raw_views[view_tag] = opened.copy().convert("RGBA")
+            print(
+                f"  [Separate MV Files] Loaded full-resolution views {list(raw_views.keys())} "
+                f"({[f'{k}:{v.size[0]}x{v.size[1]}' for k, v in raw_views.items()]}) for {out_path.name}",
+                flush=True,
+            )
+        else:
+            raw_views = prepare_views(img_path, remove_bg=False, crop_sheet_views=crop_sheet_views, rembg_session=None)
         if remove_bg:
-            prepared_views_map[img_path] = pre_remove_bg_isolated(raw_views, u2net_home, img_path.name)
+            prepared_views_map[img_path] = pre_remove_bg_isolated(raw_views, u2net_home, out_path.name)
         else:
             prepared_views_map[img_path] = raw_views
 
@@ -788,7 +834,7 @@ def main() -> int:
     print(f"[init] Pipeline ready in {time.time() - t_load:.1f}s (peak RSS: {rss_gb():.2f} GB)", flush=True)
 
     failures = 0
-    for idx, (img_path, out_path) in enumerate(pending, start=1):
+    for idx, (img_path, out_path, _mv_views) in enumerate(pending, start=1):
         print(f"\n[{idx}/{len(pending)}] Generating {out_path.name} from {img_path.name}...", flush=True)
         t0 = time.time()
         try:
