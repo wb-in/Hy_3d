@@ -260,6 +260,45 @@ def split_turnaround_sheet_views(img: Image.Image, image_name: str = "") -> dict
     sat = np.ptp(arr.astype(np.int16), axis=2)
     fg = ~((diff < 20) | ((sat < 14) & (arr.mean(axis=2) > 195)))
 
+    # Fast path: full-height 1x4 horizontal turnaround strip (FRONT | LEFT | RIGHT | BACK)
+    # Gives 2x vertical resolution per view compared to a 4x2 sheet and never slices off feet/steps.
+    if w >= int(h * 2.4):
+        full_col = fg.mean(axis=0)
+        x_splits_1x4 = []
+        for frac in (0.25, 0.50, 0.75):
+            lo = int(w * (frac - 0.06))
+            hi = int(w * (frac + 0.06))
+            x_splits_1x4.append(lo + int(np.argmin(full_col[lo:hi])))
+        if all(full_col[xs] <= 0.03 for xs in x_splits_1x4):
+            xs_1x4 = [0, x_splits_1x4[0], x_splits_1x4[1], x_splits_1x4[2], w]
+            view_names = ["front", "left", "right", "back"]
+            views_1x4: dict[str, Image.Image] = {}
+            bg_rgb = tuple(int(round(c)) for c in bg[:3])
+            for idx, view_tag in enumerate(view_names):
+                x0, x1 = xs_1x4[idx], xs_1x4[idx + 1]
+                panel = img.crop((x0, 0, x1, h))
+                p_fg = fg[:, x0:x1]
+                ys, xs_fg = np.where(p_fg)
+                if len(ys) < 100:
+                    continue
+                px0, px1 = int(xs_fg.min()), int(xs_fg.max()) + 1
+                py0, py1 = int(ys.min()), int(ys_fg.max()) + 1
+                pad = max(12, int(max(px1 - px0, py1 - py0) * 0.08))
+                side = max(px1 - px0, py1 - py0) + 2 * pad
+                canvas_mode = "RGBA" if img.mode == "RGBA" else "RGB"
+                fill_color = (bg_rgb[0], bg_rgb[1], bg_rgb[2], 255) if canvas_mode == "RGBA" else bg_rgb
+                sq = Image.new(canvas_mode, (side, side), fill_color)
+                crop_fg = panel.crop((px0, py0, px1, py1))
+                sq.paste(crop_fg, ((side - (px1 - px0)) // 2, (side - (py1 - py0)) // 2))
+                if side >= 64:
+                    views_1x4[view_tag] = sq
+            if len(views_1x4) >= 3 and "front" in views_1x4:
+                print(
+                    f"  [Turnaround 1x4] Detected full-height sheet '{image_name}' ({w}x{h}) -> "
+                    f"feeding square-padded {list(views_1x4.keys())} into Hunyuan3D-2mv-Turbo!"
+                )
+                return views_1x4
+
     row_mean = fg.mean(axis=1)
     y_lo, y_hi = int(h * 0.44), int(h * 0.56)
     y_split = y_lo + int(np.argmin(row_mean[y_lo:y_hi]))
