@@ -70,6 +70,48 @@
       "thumbUrl": null,
       "thumbFallbackUrl": null,
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/249_hq_vanguard_apose_hunyuan.glb"
+    },
+    {
+      "id": "250_wpn_vanguard_broadsword_hunyuan.glb",
+      "filename": "250_wpn_vanguard_broadsword_hunyuan.glb",
+      "name": "250_wpn_vanguard_broadsword",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 1787720,
+      "updatedAt": null,
+      "modelUrl": "download/250_wpn_vanguard_broadsword_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/250_wpn_vanguard_broadsword_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/250_wpn_vanguard_broadsword_hunyuan.glb",
+      "thumbUrl": null,
+      "thumbFallbackUrl": null,
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/250_wpn_vanguard_broadsword_hunyuan.glb"
+    },
+    {
+      "id": "251_wpn_tower_kite_shield_hunyuan.glb",
+      "filename": "251_wpn_tower_kite_shield_hunyuan.glb",
+      "name": "251_wpn_tower_kite_shield",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7232012,
+      "updatedAt": null,
+      "modelUrl": "download/251_wpn_tower_kite_shield_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/251_wpn_tower_kite_shield_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/251_wpn_tower_kite_shield_hunyuan.glb",
+      "thumbUrl": null,
+      "thumbFallbackUrl": null,
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/251_wpn_tower_kite_shield_hunyuan.glb"
+    },
+    {
+      "id": "253_wpn_astrolabe_staff_hunyuan.glb",
+      "filename": "253_wpn_astrolabe_staff_hunyuan.glb",
+      "name": "253_wpn_astrolabe_staff",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 2481844,
+      "updatedAt": null,
+      "modelUrl": "download/253_wpn_astrolabe_staff_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/253_wpn_astrolabe_staff_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/253_wpn_astrolabe_staff_hunyuan.glb",
+      "thumbUrl": null,
+      "thumbFallbackUrl": null,
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/253_wpn_astrolabe_staff_hunyuan.glb"
     }
   ]
 }
