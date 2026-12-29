@@ -100,6 +100,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/251_wpn_tower_kite_shield_hunyuan.glb"
     },
     {
+      "id": "252_wpn_double_greataxe_hunyuan.glb",
+      "filename": "252_wpn_double_greataxe_hunyuan.glb",
+      "name": "252_wpn_double_greataxe",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 3575464,
+      "updatedAt": null,
+      "modelUrl": "download/252_wpn_double_greataxe_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/252_wpn_double_greataxe_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/252_wpn_double_greataxe_hunyuan.glb",
+      "thumbUrl": null,
+      "thumbFallbackUrl": null,
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/252_wpn_double_greataxe_hunyuan.glb"
+    },
+    {
       "id": "253_wpn_astrolabe_staff_hunyuan.glb",
       "filename": "253_wpn_astrolabe_staff_hunyuan.glb",
       "name": "253_wpn_astrolabe_staff",
