@@ -1,6 +1,14 @@
 name: Local CPU 3D (Hunyuan3D-2mv-Turbo)
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "input/*.png"
+      - "input/*.jpg"
+      - "input/*.jpeg"
+      - "input/*.webp"
   workflow_dispatch:
     inputs:
       max_parallel:
@@ -36,15 +44,15 @@ on:
         type: boolean
         default: true
       num_inference_steps:
-        description: "Flow-matching steps (5 = recommended Turbo speed, 8-12 = extra detail)"
+        description: "Flow-matching steps (8 = balanced HQ speed, 5 = fast, 12 = max detail)"
         required: false
         type: string
-        default: "5"
+        default: "8"
       octree_resolution:
-        description: "Marching cubes octree resolution (higher = sharper geometry, more RAM/time)"
+        description: "Marching cubes octree resolution (320 = balanced HQ, 256 = fast, 380 = max)"
         required: false
         type: choice
-        default: "256"
+        default: "320"
         options:
           - "192"
           - "256"
@@ -541,8 +549,8 @@ jobs:
           RAW_REMOVE_BG: ${{ inputs.remove_bg }}
           RAW_CROP_SHEET: ${{ inputs.crop_sheet_views }}
         run: |
-          export NUM_INFERENCE_STEPS="${RAW_STEPS:-5}"
-          export OCTREE_RESOLUTION="${RAW_OCTREE:-256}"
+          export NUM_INFERENCE_STEPS="${RAW_STEPS:-8}"
+          export OCTREE_RESOLUTION="${RAW_OCTREE:-320}"
           export NUM_CHUNKS="${RAW_CHUNKS:-8000}"
           export GUIDANCE_SCALE="${RAW_GUIDANCE:-5.0}"
           export SEED="${RAW_SEED:-42}"
@@ -744,8 +752,8 @@ jobs:
 
       - name: Commit verified GLBs & sync models.json (no git conflicts)
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "Tamal Mitra"
+          git config user.email "tamalmitra1@gmail.com"
           if compgen -G "download/*_hunyuan.glb" > /dev/null; then
             git add download/*_hunyuan.glb
           else
@@ -839,8 +847,8 @@ jobs:
           IN_MODELS_PER_VM: ${{ inputs.models_per_vm || '6' }}
           IN_MAX_WAVES: ${{ inputs.max_waves || '20' }}
           IN_REQUIRE_BF16: ${{ inputs.require_bf16 }}
-          IN_STEPS: ${{ inputs.num_inference_steps || '5' }}
-          IN_OCTREE: ${{ inputs.octree_resolution || '256' }}
+          IN_STEPS: ${{ inputs.num_inference_steps || '8' }}
+          IN_OCTREE: ${{ inputs.octree_resolution || '320' }}
           IN_CHUNKS: ${{ inputs.num_chunks || '8000' }}
           IN_GUIDANCE: ${{ inputs.guidance_scale || '5.0' }}
           IN_SEED: ${{ inputs.seed || '42' }}
