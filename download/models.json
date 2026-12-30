@@ -2,6 +2,20 @@
   "repoUrl": "https://github.com/wb-in/Hy_3d",
   "models": [
     {
+      "id": "249_hq_vanguard_apose_hunyuan.glb",
+      "filename": "249_hq_vanguard_apose_hunyuan.glb",
+      "name": "249_hq_vanguard_apose",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 4950528,
+      "updatedAt": null,
+      "modelUrl": "download/249_hq_vanguard_apose_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/249_hq_vanguard_apose_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/249_hq_vanguard_apose_hunyuan.glb",
+      "thumbUrl": null,
+      "thumbFallbackUrl": null,
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/249_hq_vanguard_apose_hunyuan.glb"
+    },
+    {
       "id": "250_wpn_vanguard_broadsword_hunyuan.glb",
       "filename": "250_wpn_vanguard_broadsword_hunyuan.glb",
       "name": "250_wpn_vanguard_broadsword",
@@ -378,6 +392,20 @@
       "thumbUrl": "input/278_wpn_sacred_banner_spear_4x2.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/278_wpn_sacred_banner_spear_4x2.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/278_wpn_sacred_banner_spear_4x2_hunyuan.glb"
+    },
+    {
+      "id": "279_wpn_steel_buckler_4x2_hunyuan.glb",
+      "filename": "279_wpn_steel_buckler_4x2_hunyuan.glb",
+      "name": "279_wpn_steel_buckler_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 8439576,
+      "updatedAt": null,
+      "modelUrl": "download/279_wpn_steel_buckler_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/279_wpn_steel_buckler_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/279_wpn_steel_buckler_4x2_hunyuan.glb",
+      "thumbUrl": "input/279_wpn_steel_buckler_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/279_wpn_steel_buckler_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/279_wpn_steel_buckler_4x2_hunyuan.glb"
     },
     {
       "id": "280_wpn_dawnlight_greatsword_4x2_hunyuan.glb",
