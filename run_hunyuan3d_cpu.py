@@ -645,11 +645,38 @@ def is_valid_glb(path: Path) -> bool:
         return False
 
 
+def _embed_glb_copyright(glb_path: Path) -> None:
+    """Embed Tamal Mitra copyright/generator metadata directly into GLB chunk 0 JSON."""
+    raw = glb_path.read_bytes()
+    if len(raw) < 20:
+        return
+    magic, version, declared_len = struct.unpack("<4sII", raw[:12])
+    if magic != b"glTF" or version != 2 or declared_len != len(raw):
+        return
+    chunk0_len, chunk0_type = struct.unpack("<I4s", raw[12:20])
+    if chunk0_type != b"JSON" or 20 + chunk0_len > len(raw):
+        return
+    doc = json.loads(raw[20 : 20 + chunk0_len].decode("utf-8"))
+    asset = doc.setdefault("asset", {})
+    asset.setdefault("version", "2.0")
+    asset["copyright"] = "Copyright (c) 2026 Tamal Mitra (tamalmitra1@gmail.com) - All Rights Reserved"
+    asset["generator"] = "Hy_3d by Tamal Mitra"
+    new_json = json.dumps(doc, separators=(",", ":")).encode("utf-8")
+    pad = (4 - (len(new_json) % 4)) % 4
+    if pad:
+        new_json += b" " * pad
+    rest = raw[20 + chunk0_len :]
+    total_len = 12 + 8 + len(new_json) + len(rest)
+    out = struct.pack("<4sII", b"glTF", 2, total_len) + struct.pack("<I4s", len(new_json), b"JSON") + new_json + rest
+    glb_path.write_bytes(out)
+
+
 def export_glb_atomic(mesh, out_path: Path) -> None:
-    """Write GLB to a hidden temp file, validate glTF 2.0 header, then atomically replace out_path."""
+    """Write GLB to a hidden temp file, embed owner metadata, validate glTF 2.0, then swap atomically."""
     tmp_path = out_path.parent / f".{out_path.name}.tmp"
     try:
         mesh.export(str(tmp_path), file_type="glb")
+        _embed_glb_copyright(tmp_path)
         if not is_valid_glb(tmp_path):
             raise RuntimeError(f"Exported GLB failed binary glTF 2.0 integrity check: {tmp_path}")
         os.replace(str(tmp_path), str(out_path))
