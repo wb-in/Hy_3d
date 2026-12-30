@@ -497,7 +497,7 @@ jobs:
           VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
         run: |
           AUTH_HDR="Authorization: Basic $(printf 'x-access-token:%s' "$VAULT_TOKEN" | base64 -w0)"
-          git config user.name "Tamal Mitra Bot"
+          git config user.name "Tamal Mitra"
           git config user.email "tamalmitra1@gmail.com"
           git add hy3d_assets/
           if ! git diff --cached --quiet; then
@@ -605,8 +605,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           AUTH_HDR="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "Tamal Mitra"
+          git config user.email "tamalmitra1@gmail.com"
           git add -A input/ download/
           if ! git diff --cached --quiet; then
             sleep 25
