@@ -268,6 +268,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/268_wpn_raider_kukri_4x2_hunyuan.glb"
     },
     {
+      "id": "269_wpn_war_sickle_4x2_hunyuan.glb",
+      "filename": "269_wpn_war_sickle_4x2_hunyuan.glb",
+      "name": "269_wpn_war_sickle_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 2303168,
+      "updatedAt": null,
+      "modelUrl": "download/269_wpn_war_sickle_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/269_wpn_war_sickle_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/269_wpn_war_sickle_4x2_hunyuan.glb",
+      "thumbUrl": "input/269_wpn_war_sickle_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/269_wpn_war_sickle_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/269_wpn_war_sickle_4x2_hunyuan.glb"
+    },
+    {
       "id": "270_wpn_arrow_quiver_4x2_hunyuan.glb",
       "filename": "270_wpn_arrow_quiver_4x2_hunyuan.glb",
       "name": "270_wpn_arrow_quiver_4x2",
@@ -310,6 +324,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/272_wpn_trapper_hatchet_4x2_hunyuan.glb"
     },
     {
+      "id": "274_wpn_spellbook_grimoire_4x2_hunyuan.glb",
+      "filename": "274_wpn_spellbook_grimoire_4x2_hunyuan.glb",
+      "name": "274_wpn_spellbook_grimoire_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 10079088,
+      "updatedAt": null,
+      "modelUrl": "download/274_wpn_spellbook_grimoire_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/274_wpn_spellbook_grimoire_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/274_wpn_spellbook_grimoire_4x2_hunyuan.glb",
+      "thumbUrl": "input/274_wpn_spellbook_grimoire_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/274_wpn_spellbook_grimoire_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/274_wpn_spellbook_grimoire_4x2_hunyuan.glb"
+    },
+    {
       "id": "275_wpn_crystal_focus_rod_4x2_hunyuan.glb",
       "filename": "275_wpn_crystal_focus_rod_4x2_hunyuan.glb",
       "name": "275_wpn_crystal_focus_rod_4x2",
@@ -336,6 +364,20 @@
       "thumbUrl": "input/276_wpn_scholars_quarterstaff_4x2.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/276_wpn_scholars_quarterstaff_4x2.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/276_wpn_scholars_quarterstaff_4x2_hunyuan.glb"
+    },
+    {
+      "id": "278_wpn_sacred_banner_spear_4x2_hunyuan.glb",
+      "filename": "278_wpn_sacred_banner_spear_4x2_hunyuan.glb",
+      "name": "278_wpn_sacred_banner_spear_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 1207700,
+      "updatedAt": null,
+      "modelUrl": "download/278_wpn_sacred_banner_spear_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/278_wpn_sacred_banner_spear_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/278_wpn_sacred_banner_spear_4x2_hunyuan.glb",
+      "thumbUrl": "input/278_wpn_sacred_banner_spear_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/278_wpn_sacred_banner_spear_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/278_wpn_sacred_banner_spear_4x2_hunyuan.glb"
     },
     {
       "id": "280_wpn_dawnlight_greatsword_4x2_hunyuan.glb",
@@ -366,6 +408,34 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/281_wpn_iron_bo_staff_4x2_hunyuan.glb"
     },
     {
+      "id": "282_wpn_bronze_gauntlet_4x2_hunyuan.glb",
+      "filename": "282_wpn_bronze_gauntlet_4x2_hunyuan.glb",
+      "name": "282_wpn_bronze_gauntlet_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 11043588,
+      "updatedAt": null,
+      "modelUrl": "download/282_wpn_bronze_gauntlet_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/282_wpn_bronze_gauntlet_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/282_wpn_bronze_gauntlet_4x2_hunyuan.glb",
+      "thumbUrl": "input/282_wpn_bronze_gauntlet_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/282_wpn_bronze_gauntlet_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/282_wpn_bronze_gauntlet_4x2_hunyuan.glb"
+    },
+    {
+      "id": "284_wpn_crescent_monk_spade_4x2_hunyuan.glb",
+      "filename": "284_wpn_crescent_monk_spade_4x2_hunyuan.glb",
+      "name": "284_wpn_crescent_monk_spade_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 1047548,
+      "updatedAt": null,
+      "modelUrl": "download/284_wpn_crescent_monk_spade_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/284_wpn_crescent_monk_spade_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/284_wpn_crescent_monk_spade_4x2_hunyuan.glb",
+      "thumbUrl": "input/284_wpn_crescent_monk_spade_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/284_wpn_crescent_monk_spade_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/284_wpn_crescent_monk_spade_4x2_hunyuan.glb"
+    },
+    {
       "id": "285_wpn_rope_sai_4x2_hunyuan.glb",
       "filename": "285_wpn_rope_sai_4x2_hunyuan.glb",
       "name": "285_wpn_rope_sai_4x2",
@@ -380,6 +450,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/285_wpn_rope_sai_4x2_hunyuan.glb"
     },
     {
+      "id": "287_wpn_ritual_athame_4x2_hunyuan.glb",
+      "filename": "287_wpn_ritual_athame_4x2_hunyuan.glb",
+      "name": "287_wpn_ritual_athame_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 1384952,
+      "updatedAt": null,
+      "modelUrl": "download/287_wpn_ritual_athame_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/287_wpn_ritual_athame_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/287_wpn_ritual_athame_4x2_hunyuan.glb",
+      "thumbUrl": "input/287_wpn_ritual_athame_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/287_wpn_ritual_athame_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/287_wpn_ritual_athame_4x2_hunyuan.glb"
+    },
+    {
       "id": "289_wpn_spine_grimoire_4x2_hunyuan.glb",
       "filename": "289_wpn_spine_grimoire_4x2_hunyuan.glb",
       "name": "289_wpn_spine_grimoire_4x2",
@@ -392,6 +476,20 @@
       "thumbUrl": "input/289_wpn_spine_grimoire_4x2.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/289_wpn_spine_grimoire_4x2.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/289_wpn_spine_grimoire_4x2_hunyuan.glb"
+    },
+    {
+      "id": "290_env_forest_goddess_statue_4x2_hunyuan.glb",
+      "filename": "290_env_forest_goddess_statue_4x2_hunyuan.glb",
+      "name": "290_env_forest_goddess_statue_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7464804,
+      "updatedAt": null,
+      "modelUrl": "download/290_env_forest_goddess_statue_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/290_env_forest_goddess_statue_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/290_env_forest_goddess_statue_4x2_hunyuan.glb",
+      "thumbUrl": "input/290_env_forest_goddess_statue_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/290_env_forest_goddess_statue_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/290_env_forest_goddess_statue_4x2_hunyuan.glb"
     }
   ]
 }
