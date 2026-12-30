@@ -380,6 +380,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/272_wpn_trapper_hatchet_4x2_hunyuan.glb"
     },
     {
+      "id": "275_wpn_crystal_focus_rod_4x2_hunyuan.glb",
+      "filename": "275_wpn_crystal_focus_rod_4x2_hunyuan.glb",
+      "name": "275_wpn_crystal_focus_rod_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 2773112,
+      "updatedAt": null,
+      "modelUrl": "download/275_wpn_crystal_focus_rod_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/275_wpn_crystal_focus_rod_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/275_wpn_crystal_focus_rod_4x2_hunyuan.glb",
+      "thumbUrl": "input/275_wpn_crystal_focus_rod_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/275_wpn_crystal_focus_rod_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/275_wpn_crystal_focus_rod_4x2_hunyuan.glb"
+    },
+    {
       "id": "276_wpn_scholars_quarterstaff_4x2_hunyuan.glb",
       "filename": "276_wpn_scholars_quarterstaff_4x2_hunyuan.glb",
       "name": "276_wpn_scholars_quarterstaff_4x2",
@@ -406,6 +420,48 @@
       "thumbUrl": "input/280_wpn_dawnlight_greatsword_4x2.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/280_wpn_dawnlight_greatsword_4x2.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/280_wpn_dawnlight_greatsword_4x2_hunyuan.glb"
+    },
+    {
+      "id": "281_wpn_iron_bo_staff_4x2_hunyuan.glb",
+      "filename": "281_wpn_iron_bo_staff_4x2_hunyuan.glb",
+      "name": "281_wpn_iron_bo_staff_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 1203432,
+      "updatedAt": null,
+      "modelUrl": "download/281_wpn_iron_bo_staff_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/281_wpn_iron_bo_staff_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/281_wpn_iron_bo_staff_4x2_hunyuan.glb",
+      "thumbUrl": "input/281_wpn_iron_bo_staff_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/281_wpn_iron_bo_staff_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/281_wpn_iron_bo_staff_4x2_hunyuan.glb"
+    },
+    {
+      "id": "285_wpn_rope_sai_4x2_hunyuan.glb",
+      "filename": "285_wpn_rope_sai_4x2_hunyuan.glb",
+      "name": "285_wpn_rope_sai_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 2104764,
+      "updatedAt": null,
+      "modelUrl": "download/285_wpn_rope_sai_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/285_wpn_rope_sai_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/285_wpn_rope_sai_4x2_hunyuan.glb",
+      "thumbUrl": "input/285_wpn_rope_sai_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/285_wpn_rope_sai_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/285_wpn_rope_sai_4x2_hunyuan.glb"
+    },
+    {
+      "id": "289_wpn_spine_grimoire_4x2_hunyuan.glb",
+      "filename": "289_wpn_spine_grimoire_4x2_hunyuan.glb",
+      "name": "289_wpn_spine_grimoire_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 12296880,
+      "updatedAt": null,
+      "modelUrl": "download/289_wpn_spine_grimoire_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/289_wpn_spine_grimoire_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/289_wpn_spine_grimoire_4x2_hunyuan.glb",
+      "thumbUrl": "input/289_wpn_spine_grimoire_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/289_wpn_spine_grimoire_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/289_wpn_spine_grimoire_4x2_hunyuan.glb"
     }
   ]
 }
