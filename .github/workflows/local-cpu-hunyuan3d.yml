@@ -396,7 +396,7 @@ jobs:
       - name: Fast BF16 CPU check (2s guard against 29m/step runners)
         id: cpu_check
         env:
-          REQUIRE_BF16: ${{ inputs.require_bf16 != false && 'true' || 'false' }}
+          REQUIRE_BF16: ${{ format('{0}', inputs.require_bf16) == 'false' && 'false' || 'true' }}
         run: |
           CPU_MODEL=$(grep -m1 "model name" /proc/cpuinfo | cut -d: -f2- | xargs || echo "unknown")
           echo "cpu_model=$CPU_MODEL" >> "$GITHUB_OUTPUT"
@@ -838,7 +838,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Auto-chain next wave until input/ is empty
-        if: always() && inputs.auto_resume != false
+        if: always() && format('{0}', inputs.auto_resume) != 'false'
         env:
           GH_TOKEN: ${{ github.token }}
           CUR_ATTEMPT: ${{ inputs.resume_attempt || '0' }}
