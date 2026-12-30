@@ -126,6 +126,62 @@
       "thumbUrl": null,
       "thumbFallbackUrl": null,
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/253_wpn_astrolabe_staff_hunyuan.glb"
+    },
+    {
+      "id": "254_wpn_knight_halberd_4x2_hunyuan.glb",
+      "filename": "254_wpn_knight_halberd_4x2_hunyuan.glb",
+      "name": "254_wpn_knight_halberd_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 1211420,
+      "updatedAt": null,
+      "modelUrl": "download/254_wpn_knight_halberd_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/254_wpn_knight_halberd_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/254_wpn_knight_halberd_4x2_hunyuan.glb",
+      "thumbUrl": "input/254_wpn_knight_halberd_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/254_wpn_knight_halberd_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/254_wpn_knight_halberd_4x2_hunyuan.glb"
+    },
+    {
+      "id": "257_wpn_recurve_bow_4x2_hunyuan.glb",
+      "filename": "257_wpn_recurve_bow_4x2_hunyuan.glb",
+      "name": "257_wpn_recurve_bow_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 1010880,
+      "updatedAt": null,
+      "modelUrl": "download/257_wpn_recurve_bow_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/257_wpn_recurve_bow_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/257_wpn_recurve_bow_4x2_hunyuan.glb",
+      "thumbUrl": "input/257_wpn_recurve_bow_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/257_wpn_recurve_bow_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/257_wpn_recurve_bow_4x2_hunyuan.glb"
+    },
+    {
+      "id": "258_wpn_assassin_katar_4x2_hunyuan.glb",
+      "filename": "258_wpn_assassin_katar_4x2_hunyuan.glb",
+      "name": "258_wpn_assassin_katar_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 2193288,
+      "updatedAt": null,
+      "modelUrl": "download/258_wpn_assassin_katar_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/258_wpn_assassin_katar_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/258_wpn_assassin_katar_4x2_hunyuan.glb",
+      "thumbUrl": "input/258_wpn_assassin_katar_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/258_wpn_assassin_katar_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/258_wpn_assassin_katar_4x2_hunyuan.glb"
+    },
+    {
+      "id": "261_wpn_bone_scythe_4x2_hunyuan.glb",
+      "filename": "261_wpn_bone_scythe_4x2_hunyuan.glb",
+      "name": "261_wpn_bone_scythe_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 1850348,
+      "updatedAt": null,
+      "modelUrl": "download/261_wpn_bone_scythe_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/261_wpn_bone_scythe_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/261_wpn_bone_scythe_4x2_hunyuan.glb",
+      "thumbUrl": "input/261_wpn_bone_scythe_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/261_wpn_bone_scythe_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/261_wpn_bone_scythe_4x2_hunyuan.glb"
     }
   ]
 }
