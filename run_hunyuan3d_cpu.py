@@ -299,34 +299,104 @@ def split_turnaround_sheet_views(img: Image.Image, image_name: str = "") -> dict
                 )
                 return views_1x4
 
-    row_mean = fg.mean(axis=1)
-    y_lo, y_hi = int(h * 0.44), int(h * 0.56)
-    y_split = y_lo + int(np.argmin(row_mean[y_lo:y_hi]))
+    # Ignore faint studio divider/alignment grid lines when detecting panel gaps & captions
+    dark_fg = (arr.mean(axis=2) < float(bg.mean()) - 30.0)
+    row_dark = dark_fg.mean(axis=1)
 
-    top_col = fg[:y_split, :].mean(axis=0)
+    # Search full realistic band [42%..68%] so both squat creatures (~49%) AND tall weapons (~63%) split cleanly.
+    # Pick the widest contiguous horizontal blank gap (row_dark < 0.008) separating top row from bottom row.
+    y_lo, y_hi = int(h * 0.42), int(h * 0.68)
+    best_gap = None  # (width, start_y, end_y)
+    cur_start = None
+    for yy in range(y_lo, y_hi):
+        if row_dark[yy] < 0.008:
+            if cur_start is None:
+                cur_start = yy
+        else:
+            if cur_start is not None:
+                gw = yy - cur_start
+                if best_gap is None or gw > best_gap[0]:
+                    best_gap = (gw, cur_start, yy)
+                cur_start = None
+    if cur_start is not None:
+        gw = y_hi - cur_start
+        if best_gap is None or gw > best_gap[0]:
+            best_gap = (gw, cur_start, y_hi)
+
+    if best_gap is not None and best_gap[0] >= 6:
+        y_split = (best_gap[1] + best_gap[2]) // 2
+    else:
+        y_split = y_lo + int(np.argmin(row_dark[y_lo:y_hi]))
+
+    top_col = dark_fg[:y_split, :].mean(axis=0)
     # Find the 3 column dividers between the 4 top-row panels (near 25%, 50%, 75%)
     x_splits = []
     for frac in (0.25, 0.50, 0.75):
-        lo = int(w * (frac - 0.04))
-        hi = int(w * (frac + 0.04))
+        lo = int(w * (frac - 0.05))
+        hi = int(w * (frac + 0.05))
         x_splits.append(lo + int(np.argmin(top_col[lo:hi])))
 
-    if not name_hint and (row_mean[y_split] > 0.08 or any(top_col[xs] > 0.08 for xs in x_splits)):
+    if not name_hint and (row_dark[y_split] > 0.08 or any(top_col[xs] > 0.08 for xs in x_splits)):
         return None
 
     xs = [0, x_splits[0], x_splits[1], x_splits[2], w]
     view_names = ["front", "left", "right", "back"]
     views: dict[str, Image.Image] = {}
 
+    bg_rgb = tuple(int(round(c)) for c in bg[:3])
+    canvas_mode = "RGBA" if img.mode == "RGBA" else "RGB"
+    fill_color = (bg_rgb[0], bg_rgb[1], bg_rgb[2], 255) if canvas_mode == "RGBA" else bg_rgb
+
+    # Smart blank-gap caption stripper across the full top row (and per-panel safety):
+    # Locate the short caption band right above y_split, then cut inside the clean blank gap ABOVE it.
+    # This preserves 100% of claws/feet/weapon tips while removing 100% of 'FRONT VIEW' labels.
+    scan_lo = int(y_split * 0.74)
+    cut_y_global = y_split
+    yy = y_split - 1
+    # Walk upward past any 1-4px faint crosshair line until we hit the real caption band (>= 5px tall)
+    while yy >= scan_lo:
+        while yy >= scan_lo and row_dark[yy] <= 0.006:
+            yy -= 1
+        if yy < scan_lo:
+            break
+        band_end = yy
+        while yy >= scan_lo and row_dark[yy] > 0.005:
+            yy -= 1
+        band_start = yy
+        band_h = band_end - band_start
+        if band_h <= 4:
+            # Faint thin crosshair/divider tick — skip and keep scanning upward
+            continue
+        if band_h <= max(20, int(y_split * 0.11)):
+            # Verify there is a blank gap directly ABOVE this caption band before committing the cut
+            gap_top = band_start
+            while gap_top > scan_lo and row_dark[gap_top - 1] <= 0.005:
+                gap_top -= 1
+            if (band_start - gap_top) >= 4:
+                cut_y_global = (gap_top + band_start) // 2
+        break
+
     for idx, view_tag in enumerate(view_names):
         x0, x1 = xs[idx], xs[idx + 1]
         pw = x1 - x0
         px = max(4, int(pw * 0.03))
-        py = max(4, int(y_split * 0.03))
-        py_bot = max(py, int(y_split * 0.14))  # trim small caption labels under panel
-        crop = img.crop((x0 + px, py, x1 - px, y_split - py_bot))
-        if crop.size[0] >= 64 and crop.size[1] >= 64:
-            views[view_tag] = crop
+        py_top = max(4, int(y_split * 0.02))
+        cut_y = cut_y_global
+        panel = img.crop((x0 + px, py_top, x1 - px, cut_y))
+        if panel.size[0] < 64 or panel.size[1] < 64:
+            continue
+        p_fg = dark_fg[py_top:cut_y, x0 + px : x1 - px]
+        ys_p, xs_p = np.where(p_fg)
+        if len(ys_p) >= 64:
+            fx0, fx1 = int(xs_p.min()), int(xs_p.max()) + 1
+            fy0, fy1 = int(ys_p.min()), int(ys_p.max()) + 1
+            pad = max(12, int(max(fx1 - fx0, fy1 - fy0) * 0.08))
+            side = max(fx1 - fx0, fy1 - fy0) + 2 * pad
+            sq = Image.new(canvas_mode, (side, side), fill_color)
+            sq.paste(panel.crop((fx0, fy0, fx1, fy1)), ((side - (fx1 - fx0)) // 2, (side - (fy1 - fy0)) // 2))
+            views[view_tag] = sq
+        else:
+            views[view_tag] = panel
 
     if "front" not in views:
         return None

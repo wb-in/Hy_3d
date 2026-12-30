@@ -8,6 +8,15 @@ When generation finishes, **`Vault Sync & 24h Cleanup`** runs automatically (whe
 
 ---
 
+## Official Default Multi-View Template (4×2 Dragon Format)
+
+Every new asset uploaded to **`input/`** should follow our default **4×2 multi-view turnaround sheet** (`docs/DEFAULT_MULTIVIEW_TEMPLATE.md`):
+
+![Default 4x2 Multi-View Template](docs/templates/default_multiview_4x2_template.png)
+
+- **Auto-start enabled:** Uploading `.png`, `.jpg`, `.jpeg`, or `.webp` images into **`input/`** automatically triggers **`Local CPU 3D (Hunyuan3D-2mv-Turbo)`** (4 parallel VMs × 6 slots = 24 models/wave, split evenly across VMs; default `steps=8`, `octree=320`, `crop_sheet_views=true`).
+- **Owner attribution:** Automated commits and generated `.glb` `asset.copyright` metadata are credited exclusively to **Tamal Mitra (`tamalmitra1@gmail.com`)**.
+
 ## Quick vs. Detailed Input Reference
 
 | Mode | Example | Approx. CPU Time | Quality Tradeoff | Settings |
