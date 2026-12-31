@@ -604,6 +604,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/291_env_tree_ancient_oak_4x2_hunyuan.glb"
     },
     {
+      "id": "292_env_tree_silver_birch_4x2_hunyuan.glb",
+      "filename": "292_env_tree_silver_birch_4x2_hunyuan.glb",
+      "name": "292_env_tree_silver_birch_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 21040800,
+      "updatedAt": null,
+      "modelUrl": "download/292_env_tree_silver_birch_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/292_env_tree_silver_birch_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/292_env_tree_silver_birch_4x2_hunyuan.glb",
+      "thumbUrl": "input/292_env_tree_silver_birch_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/292_env_tree_silver_birch_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/292_env_tree_silver_birch_4x2_hunyuan.glb"
+    },
+    {
       "id": "293_env_tree_autumn_maple_4x2_hunyuan.glb",
       "filename": "293_env_tree_autumn_maple_4x2_hunyuan.glb",
       "name": "293_env_tree_autumn_maple_4x2",
@@ -644,6 +658,20 @@
       "thumbUrl": "input/295_env_tree_cherry_blossom_4x2.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/295_env_tree_cherry_blossom_4x2.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/295_env_tree_cherry_blossom_4x2_hunyuan.glb"
+    },
+    {
+      "id": "296_env_tree_golden_larch_4x2_hunyuan.glb",
+      "filename": "296_env_tree_golden_larch_4x2_hunyuan.glb",
+      "name": "296_env_tree_golden_larch_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 19151656,
+      "updatedAt": null,
+      "modelUrl": "download/296_env_tree_golden_larch_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/296_env_tree_golden_larch_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/296_env_tree_golden_larch_4x2_hunyuan.glb",
+      "thumbUrl": "input/296_env_tree_golden_larch_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/296_env_tree_golden_larch_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/296_env_tree_golden_larch_4x2_hunyuan.glb"
     },
     {
       "id": "297_env_tree_tall_pine_4x2_hunyuan.glb",
@@ -730,6 +758,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/303_env_tree_baobab_4x2_hunyuan.glb"
     },
     {
+      "id": "304_env_tree_swamp_mangrove_4x2_hunyuan.glb",
+      "filename": "304_env_tree_swamp_mangrove_4x2_hunyuan.glb",
+      "name": "304_env_tree_swamp_mangrove_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 25060672,
+      "updatedAt": null,
+      "modelUrl": "download/304_env_tree_swamp_mangrove_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/304_env_tree_swamp_mangrove_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/304_env_tree_swamp_mangrove_4x2_hunyuan.glb",
+      "thumbUrl": "input/304_env_tree_swamp_mangrove_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/304_env_tree_swamp_mangrove_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/304_env_tree_swamp_mangrove_4x2_hunyuan.glb"
+    },
+    {
       "id": "305_env_tree_bamboo_cluster_4x2_hunyuan.glb",
       "filename": "305_env_tree_bamboo_cluster_4x2_hunyuan.glb",
       "name": "305_env_tree_bamboo_cluster_4x2",
@@ -742,6 +784,20 @@
       "thumbUrl": "input/305_env_tree_bamboo_cluster_4x2.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/305_env_tree_bamboo_cluster_4x2.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/305_env_tree_bamboo_cluster_4x2_hunyuan.glb"
+    },
+    {
+      "id": "306_env_tree_dead_gnarled_4x2_hunyuan.glb",
+      "filename": "306_env_tree_dead_gnarled_4x2_hunyuan.glb",
+      "name": "306_env_tree_dead_gnarled_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 5300060,
+      "updatedAt": null,
+      "modelUrl": "download/306_env_tree_dead_gnarled_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/306_env_tree_dead_gnarled_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/306_env_tree_dead_gnarled_4x2_hunyuan.glb",
+      "thumbUrl": "input/306_env_tree_dead_gnarled_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/306_env_tree_dead_gnarled_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/306_env_tree_dead_gnarled_4x2_hunyuan.glb"
     },
     {
       "id": "307_env_tree_charred_ash_4x2_hunyuan.glb",
@@ -758,6 +814,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/307_env_tree_charred_ash_4x2_hunyuan.glb"
     },
     {
+      "id": "308_env_tree_twisted_bonsai_4x2_hunyuan.glb",
+      "filename": "308_env_tree_twisted_bonsai_4x2_hunyuan.glb",
+      "name": "308_env_tree_twisted_bonsai_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 11135076,
+      "updatedAt": null,
+      "modelUrl": "download/308_env_tree_twisted_bonsai_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/308_env_tree_twisted_bonsai_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/308_env_tree_twisted_bonsai_4x2_hunyuan.glb",
+      "thumbUrl": "input/308_env_tree_twisted_bonsai_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/308_env_tree_twisted_bonsai_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/308_env_tree_twisted_bonsai_4x2_hunyuan.glb"
+    },
+    {
       "id": "309_env_tree_mushroom_canopy_4x2_hunyuan.glb",
       "filename": "309_env_tree_mushroom_canopy_4x2_hunyuan.glb",
       "name": "309_env_tree_mushroom_canopy_4x2",
@@ -772,6 +842,34 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/309_env_tree_mushroom_canopy_4x2_hunyuan.glb"
     },
     {
+      "id": "311_env_rock_granite_boulder_4x2_hunyuan.glb",
+      "filename": "311_env_rock_granite_boulder_4x2_hunyuan.glb",
+      "name": "311_env_rock_granite_boulder_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 17421352,
+      "updatedAt": null,
+      "modelUrl": "download/311_env_rock_granite_boulder_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/311_env_rock_granite_boulder_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/311_env_rock_granite_boulder_4x2_hunyuan.glb",
+      "thumbUrl": "input/311_env_rock_granite_boulder_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/311_env_rock_granite_boulder_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/311_env_rock_granite_boulder_4x2_hunyuan.glb"
+    },
+    {
+      "id": "312_env_rock_mossy_boulder_4x2_hunyuan.glb",
+      "filename": "312_env_rock_mossy_boulder_4x2_hunyuan.glb",
+      "name": "312_env_rock_mossy_boulder_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 15016300,
+      "updatedAt": null,
+      "modelUrl": "download/312_env_rock_mossy_boulder_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/312_env_rock_mossy_boulder_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/312_env_rock_mossy_boulder_4x2_hunyuan.glb",
+      "thumbUrl": "input/312_env_rock_mossy_boulder_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/312_env_rock_mossy_boulder_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/312_env_rock_mossy_boulder_4x2_hunyuan.glb"
+    },
+    {
       "id": "313_env_rock_snow_boulder_4x2_hunyuan.glb",
       "filename": "313_env_rock_snow_boulder_4x2_hunyuan.glb",
       "name": "313_env_rock_snow_boulder_4x2",
@@ -784,6 +882,132 @@
       "thumbUrl": "input/313_env_rock_snow_boulder_4x2.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/313_env_rock_snow_boulder_4x2.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/313_env_rock_snow_boulder_4x2_hunyuan.glb"
+    },
+    {
+      "id": "314_env_rock_sandstone_mesa_4x2_hunyuan.glb",
+      "filename": "314_env_rock_sandstone_mesa_4x2_hunyuan.glb",
+      "name": "314_env_rock_sandstone_mesa_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 14493444,
+      "updatedAt": null,
+      "modelUrl": "download/314_env_rock_sandstone_mesa_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/314_env_rock_sandstone_mesa_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/314_env_rock_sandstone_mesa_4x2_hunyuan.glb",
+      "thumbUrl": "input/314_env_rock_sandstone_mesa_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/314_env_rock_sandstone_mesa_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/314_env_rock_sandstone_mesa_4x2_hunyuan.glb"
+    },
+    {
+      "id": "316_env_rock_river_cobble_cluster_4x2_hunyuan.glb",
+      "filename": "316_env_rock_river_cobble_cluster_4x2_hunyuan.glb",
+      "name": "316_env_rock_river_cobble_cluster_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 14049996,
+      "updatedAt": null,
+      "modelUrl": "download/316_env_rock_river_cobble_cluster_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/316_env_rock_river_cobble_cluster_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/316_env_rock_river_cobble_cluster_4x2_hunyuan.glb",
+      "thumbUrl": "input/316_env_rock_river_cobble_cluster_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/316_env_rock_river_cobble_cluster_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/316_env_rock_river_cobble_cluster_4x2_hunyuan.glb"
+    },
+    {
+      "id": "317_env_rock_limestone_slab_4x2_hunyuan.glb",
+      "filename": "317_env_rock_limestone_slab_4x2_hunyuan.glb",
+      "name": "317_env_rock_limestone_slab_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 14777064,
+      "updatedAt": null,
+      "modelUrl": "download/317_env_rock_limestone_slab_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/317_env_rock_limestone_slab_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/317_env_rock_limestone_slab_4x2_hunyuan.glb",
+      "thumbUrl": "input/317_env_rock_limestone_slab_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/317_env_rock_limestone_slab_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/317_env_rock_limestone_slab_4x2_hunyuan.glb"
+    },
+    {
+      "id": "318_env_rock_slate_layered_4x2_hunyuan.glb",
+      "filename": "318_env_rock_slate_layered_4x2_hunyuan.glb",
+      "name": "318_env_rock_slate_layered_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 17051752,
+      "updatedAt": null,
+      "modelUrl": "download/318_env_rock_slate_layered_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/318_env_rock_slate_layered_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/318_env_rock_slate_layered_4x2_hunyuan.glb",
+      "thumbUrl": "input/318_env_rock_slate_layered_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/318_env_rock_slate_layered_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/318_env_rock_slate_layered_4x2_hunyuan.glb"
+    },
+    {
+      "id": "320_env_rock_natural_arch_4x2_hunyuan.glb",
+      "filename": "320_env_rock_natural_arch_4x2_hunyuan.glb",
+      "name": "320_env_rock_natural_arch_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7702080,
+      "updatedAt": null,
+      "modelUrl": "download/320_env_rock_natural_arch_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/320_env_rock_natural_arch_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/320_env_rock_natural_arch_4x2_hunyuan.glb",
+      "thumbUrl": "input/320_env_rock_natural_arch_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/320_env_rock_natural_arch_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/320_env_rock_natural_arch_4x2_hunyuan.glb"
+    },
+    {
+      "id": "321_env_rock_basalt_columns_4x2_hunyuan.glb",
+      "filename": "321_env_rock_basalt_columns_4x2_hunyuan.glb",
+      "name": "321_env_rock_basalt_columns_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 17435416,
+      "updatedAt": null,
+      "modelUrl": "download/321_env_rock_basalt_columns_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/321_env_rock_basalt_columns_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/321_env_rock_basalt_columns_4x2_hunyuan.glb",
+      "thumbUrl": "input/321_env_rock_basalt_columns_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/321_env_rock_basalt_columns_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/321_env_rock_basalt_columns_4x2_hunyuan.glb"
+    },
+    {
+      "id": "322_env_rock_balancing_cairn_4x2_hunyuan.glb",
+      "filename": "322_env_rock_balancing_cairn_4x2_hunyuan.glb",
+      "name": "322_env_rock_balancing_cairn_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 18947944,
+      "updatedAt": null,
+      "modelUrl": "download/322_env_rock_balancing_cairn_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/322_env_rock_balancing_cairn_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/322_env_rock_balancing_cairn_4x2_hunyuan.glb",
+      "thumbUrl": "input/322_env_rock_balancing_cairn_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/322_env_rock_balancing_cairn_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/322_env_rock_balancing_cairn_4x2_hunyuan.glb"
+    },
+    {
+      "id": "324_env_rock_ore_iron_node_4x2_hunyuan.glb",
+      "filename": "324_env_rock_ore_iron_node_4x2_hunyuan.glb",
+      "name": "324_env_rock_ore_iron_node_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 15930600,
+      "updatedAt": null,
+      "modelUrl": "download/324_env_rock_ore_iron_node_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/324_env_rock_ore_iron_node_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/324_env_rock_ore_iron_node_4x2_hunyuan.glb",
+      "thumbUrl": "input/324_env_rock_ore_iron_node_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/324_env_rock_ore_iron_node_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/324_env_rock_ore_iron_node_4x2_hunyuan.glb"
+    },
+    {
+      "id": "328_env_wood_mossy_log_4x2_hunyuan.glb",
+      "filename": "328_env_wood_mossy_log_4x2_hunyuan.glb",
+      "name": "328_env_wood_mossy_log_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7713828,
+      "updatedAt": null,
+      "modelUrl": "download/328_env_wood_mossy_log_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/328_env_wood_mossy_log_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/328_env_wood_mossy_log_4x2_hunyuan.glb",
+      "thumbUrl": "input/328_env_wood_mossy_log_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/328_env_wood_mossy_log_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/328_env_wood_mossy_log_4x2_hunyuan.glb"
     }
   ]
 }
