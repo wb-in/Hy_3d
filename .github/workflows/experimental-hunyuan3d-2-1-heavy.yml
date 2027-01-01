@@ -1,0 +1,228 @@
+name: Experimental Heavy 3D (Hunyuan3D-2.1 3.3B CPU)
+
+on:
+  workflow_dispatch:
+    inputs:
+      input_image:
+        description: "Repo path to image or 4x2 sheet (single FRONT view is used by 2.1)"
+        required: false
+        type: string
+        default: "input/290_env_forest_goddess_statue_4x2.png"
+      num_inference_steps:
+        description: "Flow-matching steps (15 = benchmark test, 25-30 = max detail/slow)"
+        required: false
+        type: string
+        default: "15"
+      octree_resolution:
+        description: "Marching cubes grid resolution (320 or 384)"
+        required: false
+        type: string
+        default: "320"
+      guidance_scale:
+        description: "Classifier-free guidance scale (5.0 default)"
+        required: false
+        type: string
+        default: "5.0"
+      require_bf16:
+        description: "Require native BF16 CPU (exits in 2s on slow AMD & auto-rerolls up to 6x)"
+        required: false
+        type: boolean
+        default: true
+      commit_to_download:
+        description: "Commit resulting *_hy21_heavy.glb to download/ (never overwrites *_hunyuan.glb)"
+        required: false
+        type: boolean
+        default: true
+      auto_reroll_attempt:
+        description: "Internal slow-CPU reroll counter (leave at 0)"
+        required: false
+        type: string
+        default: "0"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: experimental-hy21-heavy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  hy21_heavy_test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      HF_HOME: ${{ github.workspace }}/.cache/hf_home
+      U2NET_HOME: ${{ github.workspace }}/.cache/u2net
+    steps:
+      - name: Fast BF16 CPU check (2s guard against slow AMD runners)
+        id: cpu_check
+        env:
+          REQUIRE_BF16: ${{ format('{0}', inputs.require_bf16) == 'false' && 'false' || 'true' }}
+        run: |
+          CPU_MODEL=$(grep -m1 "model name" /proc/cpuinfo | cut -d: -f2- | xargs || echo "unknown")
+          echo "cpu_model=$CPU_MODEL" >> "$GITHUB_OUTPUT"
+          if [ "$REQUIRE_BF16" = "true" ]; then
+            if grep -qiE "avx512_bf16|amx_bf16" /proc/cpuinfo; then
+              echo "fast_cpu=true" >> "$GITHUB_OUTPUT"
+              echo "FAST BF16 CPU DETECTED: $CPU_MODEL"
+            else
+              echo "fast_cpu=false" >> "$GITHUB_OUTPUT"
+              echo "SLOW NON-BF16 CPU ($CPU_MODEL) — exiting in 2s to auto-reroll!"
+            fi
+          else
+            echo "fast_cpu=true" >> "$GITHUB_OUTPUT"
+            echo "BF16 guard disabled; running on $CPU_MODEL."
+          fi
+
+      - name: Checkout repository
+        if: steps.cpu_check.outputs.fast_cpu == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/download/
+
+      - name: Free disk space & create 20GB swap (critical for 3.3B on 16GB RAM)
+        if: steps.cpu_check.outputs.fast_cpu == 'true'
+        run: |
+          set -e
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          sudo docker image prune -af 2>/dev/null || true
+          if [ ! -f /swapfile_hy21 ]; then
+            sudo fallocate -l 20G /swapfile_hy21 || sudo dd if=/dev/zero of=/swapfile_hy21 bs=1M count=20480 status=none
+            sudo chmod 600 /swapfile_hy21
+            sudo mkswap /swapfile_hy21
+            sudo swapon /swapfile_hy21
+          fi
+          free -h
+          df -h /
+
+      - name: Set up Python 3.11
+        if: steps.cpu_check.outputs.fast_cpu == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Clone Tencent-Hunyuan/Hunyuan3D-2.1 (hy3dshape only, no CUDA paint)
+        if: steps.cpu_check.outputs.fast_cpu == 'true'
+        run: |
+          set -e
+          git clone --depth 1 https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1.git .hy3d21_src
+          ls -la .hy3d21_src/hy3dshape/hy3dshape
+
+      - name: Install CPU-only PyTorch & hy3dshape dependencies
+        if: steps.cpu_check.outputs.fast_cpu == 'true'
+        run: |
+          set -e
+          python3 -m venv .hy21_venv
+          source .hy21_venv/bin/activate
+          pip install --upgrade pip wheel setuptools
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install "transformers==4.46.0" diffusers einops opencv-python numpy omegaconf tqdm \
+            trimesh pymeshlab pygltflib scikit-image rembg onnxruntime huggingface_hub safetensors \
+            pyyaml scipy pillow
+
+      - name: Run Hunyuan3D-2.1 Heavy (3.3B) single-model CPU test
+        id: run_hy21
+        if: steps.cpu_check.outputs.fast_cpu == 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          INPUT_IMAGE: ${{ inputs.input_image || 'input/290_env_forest_goddess_statue_4x2.png' }}
+          OUTPUT_DIR: /tmp/hy21_out
+          HY21_SRC: .hy3d21_src
+          HY21_CACHE: .cache/hy3d21_models
+          NUM_INFERENCE_STEPS: ${{ inputs.num_inference_steps || '15' }}
+          OCTREE_RESOLUTION: ${{ inputs.octree_resolution || '320' }}
+          NUM_CHUNKS: "8000"
+          GUIDANCE_SCALE: ${{ inputs.guidance_scale || '5.0' }}
+          DTYPE: bfloat16
+          CROP_SHEET_VIEWS: "true"
+          REMOVE_BG: "true"
+          PYTHONUNBUFFERED: "1"
+          KMP_DUPLICATE_LIB_OK: "TRUE"
+        run: |
+          mkdir -p /tmp/hy21_out
+          source .hy21_venv/bin/activate
+          lscpu | grep -iE "model name|cpu\(s\):|bf16|avx512" || true
+          set +e
+          timeout --signal=TERM 130m python -u run_hunyuan3d_2_1_heavy_cpu.py
+          RC=$?
+          set -e
+          echo "exit_code=$RC" >> "$GITHUB_OUTPUT"
+          ls -lh /tmp/hy21_out || true
+          if [ "$RC" -ne 0 ]; then
+            echo "WARNING: Hunyuan3D-2.1 exited with code $RC (124 = 130m timeout)."
+          fi
+
+      - name: Upload experimental GLB artifact
+        if: steps.cpu_check.outputs.fast_cpu == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hy21-heavy-glb
+          retention-days: 14
+          path: /tmp/hy21_out/*_hy21_heavy.glb
+          if-no-files-found: ignore
+
+      - name: Commit verified *_hy21_heavy.glb to download/ (authored by Tamal Mitra)
+        if: steps.cpu_check.outputs.fast_cpu == 'true' && format('{0}', inputs.commit_to_download) != 'false'
+        run: |
+          set -e
+          shopt -s nullglob
+          glbs=(/tmp/hy21_out/*_hy21_heavy.glb)
+          if [ ${#glbs[@]} -eq 0 ]; then
+            echo "No *_hy21_heavy.glb generated; nothing to commit."
+            exit 0
+          fi
+          git config user.name "Tamal Mitra"
+          git config user.email "tamalmitra1@gmail.com"
+          git sparse-checkout add download
+          git pull --rebase origin main || true
+          cp /tmp/hy21_out/*_hy21_heavy.glb download/
+          git add download/*_hy21_heavy.glb
+          if git diff --cached --quiet; then
+            echo "No new changes to commit."
+            exit 0
+          fi
+          git commit -m "Add experimental Hunyuan3D-2.1 heavy (3.3B) GLB [skip ci]"
+          for i in 1 2 3; do
+            if git push origin main; then break; fi
+            git pull --rebase origin main
+            if [ "$i" -eq 3 ]; then exit 1; fi
+            sleep 5
+          done
+
+      - name: Auto-reroll if runner drew a slow non-BF16 CPU (max 6 tries)
+        if: steps.cpu_check.outputs.fast_cpu == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CUR_REROLL: ${{ inputs.auto_reroll_attempt || '0' }}
+          IN_IMAGE: ${{ inputs.input_image || 'input/290_env_forest_goddess_statue_4x2.png' }}
+          IN_STEPS: ${{ inputs.num_inference_steps || '15' }}
+          IN_OCTREE: ${{ inputs.octree_resolution || '320' }}
+          IN_GUIDANCE: ${{ inputs.guidance_scale || '5.0' }}
+          IN_COMMIT: ${{ format('{0}', inputs.commit_to_download) == 'false' && 'false' || 'true' }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess
+          cur = int(str(os.environ.get("CUR_REROLL") or "0").strip() or "0")
+          if cur >= 6:
+              print(f"Reached max slow-CPU rerolls ({cur}/6); stopping.")
+              raise SystemExit(0)
+          nxt = str(cur + 1)
+          print(f"Auto-rerolling experimental Hunyuan3D-2.1 test (#{nxt}/6) for a fast BF16 CPU...")
+          subprocess.run([
+              "gh", "workflow", "run", "experimental-hunyuan3d-2-1-heavy.yml",
+              "--ref", "main",
+              "-f", f"input_image={os.environ['IN_IMAGE']}",
+              "-f", f"num_inference_steps={os.environ['IN_STEPS']}",
+              "-f", f"octree_resolution={os.environ['IN_OCTREE']}",
+              "-f", f"guidance_scale={os.environ['IN_GUIDANCE']}",
+              "-f", "require_bf16=true",
+              "-f", f"commit_to_download={os.environ['IN_COMMIT']}",
+              "-f", f"auto_reroll_attempt={nxt}",
+          ], check=True)
+          PY
