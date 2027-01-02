@@ -44,6 +44,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/251_wpn_tower_kite_shield_hunyuan.glb"
     },
     {
+      "id": "252_wpn_double_greataxe_hunyuan.glb",
+      "filename": "252_wpn_double_greataxe_hunyuan.glb",
+      "name": "252_wpn_double_greataxe",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 2093352,
+      "updatedAt": null,
+      "modelUrl": "download/252_wpn_double_greataxe_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/252_wpn_double_greataxe_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/252_wpn_double_greataxe_hunyuan.glb",
+      "thumbUrl": null,
+      "thumbFallbackUrl": null,
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/252_wpn_double_greataxe_hunyuan.glb"
+    },
+    {
       "id": "253_wpn_astrolabe_staff_hunyuan.glb",
       "filename": "253_wpn_astrolabe_staff_hunyuan.glb",
       "name": "253_wpn_astrolabe_staff",
@@ -296,6 +310,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/347_env_347_tent_canvas_4x2_hunyuan.glb"
     },
     {
+      "id": "348_env_348_haystack_bale_4x2_hunyuan.glb",
+      "filename": "348_env_348_haystack_bale_4x2_hunyuan.glb",
+      "name": "348_env_348_haystack_bale_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 17271508,
+      "updatedAt": null,
+      "modelUrl": "download/348_env_348_haystack_bale_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/348_env_348_haystack_bale_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/348_env_348_haystack_bale_4x2_hunyuan.glb",
+      "thumbUrl": "input/348_env_348_haystack_bale_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/348_env_348_haystack_bale_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/348_env_348_haystack_bale_4x2_hunyuan.glb"
+    },
+    {
       "id": "349_env_349_trough_watering_4x2_hunyuan.glb",
       "filename": "349_env_349_trough_watering_4x2_hunyuan.glb",
       "name": "349_env_349_trough_watering_4x2",
@@ -450,6 +478,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/359_env_359_gravestone_celtic_4x2_hunyuan.glb"
     },
     {
+      "id": "360_env_360_lantern_shrine_4x2_hunyuan.glb",
+      "filename": "360_env_360_lantern_shrine_4x2_hunyuan.glb",
+      "name": "360_env_360_lantern_shrine_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 9830292,
+      "updatedAt": null,
+      "modelUrl": "download/360_env_360_lantern_shrine_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/360_env_360_lantern_shrine_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/360_env_360_lantern_shrine_4x2_hunyuan.glb",
+      "thumbUrl": "input/360_env_360_lantern_shrine_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/360_env_360_lantern_shrine_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/360_env_360_lantern_shrine_4x2_hunyuan.glb"
+    },
+    {
       "id": "361_env_361_chest_treasure_4x2_hunyuan.glb",
       "filename": "361_env_361_chest_treasure_4x2_hunyuan.glb",
       "name": "361_env_361_chest_treasure_4x2",
@@ -506,6 +548,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/365_env_365_door_arched_4x2_hunyuan.glb"
     },
     {
+      "id": "366_env_366_cage_iron_4x2_hunyuan.glb",
+      "filename": "366_env_366_cage_iron_4x2_hunyuan.glb",
+      "name": "366_env_366_cage_iron_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 14458488,
+      "updatedAt": null,
+      "modelUrl": "download/366_env_366_cage_iron_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/366_env_366_cage_iron_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/366_env_366_cage_iron_4x2_hunyuan.glb",
+      "thumbUrl": "input/366_env_366_cage_iron_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/366_env_366_cage_iron_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/366_env_366_cage_iron_4x2_hunyuan.glb"
+    },
+    {
       "id": "367_env_367_urn_terracotta_4x2_hunyuan.glb",
       "filename": "367_env_367_urn_terracotta_4x2_hunyuan.glb",
       "name": "367_env_367_urn_terracotta_4x2",
@@ -532,6 +588,20 @@
       "thumbUrl": "input/368_env_368_sarcophagus_tomb_4x2.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/368_env_368_sarcophagus_tomb_4x2.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/368_env_368_sarcophagus_tomb_4x2_hunyuan.glb"
+    },
+    {
+      "id": "369_env_369_totem_wooden_4x2_hunyuan.glb",
+      "filename": "369_env_369_totem_wooden_4x2_hunyuan.glb",
+      "name": "369_env_369_totem_wooden_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7632420,
+      "updatedAt": null,
+      "modelUrl": "download/369_env_369_totem_wooden_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/369_env_369_totem_wooden_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/369_env_369_totem_wooden_4x2_hunyuan.glb",
+      "thumbUrl": "input/369_env_369_totem_wooden_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/369_env_369_totem_wooden_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/369_env_369_totem_wooden_4x2_hunyuan.glb"
     },
     {
       "id": "370_env_370_windmill_mini_4x2_hunyuan.glb",
