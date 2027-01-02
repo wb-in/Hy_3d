@@ -142,6 +142,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/343_env_343_forge_hearth_4x2_hunyuan.glb"
     },
     {
+      "id": "344_env_344_weapon_rack_4x2_hunyuan.glb",
+      "filename": "344_env_344_weapon_rack_4x2_hunyuan.glb",
+      "name": "344_env_344_weapon_rack_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7298928,
+      "updatedAt": null,
+      "modelUrl": "download/344_env_344_weapon_rack_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/344_env_344_weapon_rack_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/344_env_344_weapon_rack_4x2_hunyuan.glb",
+      "thumbUrl": "input/344_env_344_weapon_rack_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/344_env_344_weapon_rack_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/344_env_344_weapon_rack_4x2_hunyuan.glb"
+    },
+    {
       "id": "345_env_345_cauldron_iron_4x2_hunyuan.glb",
       "filename": "345_env_345_cauldron_iron_4x2_hunyuan.glb",
       "name": "345_env_345_cauldron_iron_4x2",
@@ -182,6 +196,76 @@
       "thumbUrl": "input/349_env_349_trough_watering_4x2.png",
       "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/349_env_349_trough_watering_4x2.png",
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/349_env_349_trough_watering_4x2_hunyuan.glb"
+    },
+    {
+      "id": "351_env_351_obelisk_rune_4x2_hunyuan.glb",
+      "filename": "351_env_351_obelisk_rune_4x2_hunyuan.glb",
+      "name": "351_env_351_obelisk_rune_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 4518964,
+      "updatedAt": null,
+      "modelUrl": "download/351_env_351_obelisk_rune_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/351_env_351_obelisk_rune_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/351_env_351_obelisk_rune_4x2_hunyuan.glb",
+      "thumbUrl": "input/351_env_351_obelisk_rune_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/351_env_351_obelisk_rune_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/351_env_351_obelisk_rune_4x2_hunyuan.glb"
+    },
+    {
+      "id": "355_env_355_archway_ruined_4x2_hunyuan.glb",
+      "filename": "355_env_355_archway_ruined_4x2_hunyuan.glb",
+      "name": "355_env_355_archway_ruined_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 4227072,
+      "updatedAt": null,
+      "modelUrl": "download/355_env_355_archway_ruined_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/355_env_355_archway_ruined_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/355_env_355_archway_ruined_4x2_hunyuan.glb",
+      "thumbUrl": "input/355_env_355_archway_ruined_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/355_env_355_archway_ruined_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/355_env_355_archway_ruined_4x2_hunyuan.glb"
+    },
+    {
+      "id": "359_env_359_gravestone_celtic_4x2_hunyuan.glb",
+      "filename": "359_env_359_gravestone_celtic_4x2_hunyuan.glb",
+      "name": "359_env_359_gravestone_celtic_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 5308416,
+      "updatedAt": null,
+      "modelUrl": "download/359_env_359_gravestone_celtic_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/359_env_359_gravestone_celtic_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/359_env_359_gravestone_celtic_4x2_hunyuan.glb",
+      "thumbUrl": "input/359_env_359_gravestone_celtic_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/359_env_359_gravestone_celtic_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/359_env_359_gravestone_celtic_4x2_hunyuan.glb"
+    },
+    {
+      "id": "363_env_363_fence_timber_4x2_hunyuan.glb",
+      "filename": "363_env_363_fence_timber_4x2_hunyuan.glb",
+      "name": "363_env_363_fence_timber_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 3959400,
+      "updatedAt": null,
+      "modelUrl": "download/363_env_363_fence_timber_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/363_env_363_fence_timber_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/363_env_363_fence_timber_4x2_hunyuan.glb",
+      "thumbUrl": "input/363_env_363_fence_timber_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/363_env_363_fence_timber_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/363_env_363_fence_timber_4x2_hunyuan.glb"
+    },
+    {
+      "id": "367_env_367_urn_terracotta_4x2_hunyuan.glb",
+      "filename": "367_env_367_urn_terracotta_4x2_hunyuan.glb",
+      "name": "367_env_367_urn_terracotta_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 11337492,
+      "updatedAt": null,
+      "modelUrl": "download/367_env_367_urn_terracotta_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/367_env_367_urn_terracotta_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/367_env_367_urn_terracotta_4x2_hunyuan.glb",
+      "thumbUrl": "input/367_env_367_urn_terracotta_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/367_env_367_urn_terracotta_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/367_env_367_urn_terracotta_4x2_hunyuan.glb"
     }
   ]
 }
