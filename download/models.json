@@ -534,6 +534,20 @@
       "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/363_env_363_fence_timber_4x2_hunyuan.glb"
     },
     {
+      "id": "364_env_364_wall_stone_4x2_hunyuan.glb",
+      "filename": "364_env_364_wall_stone_4x2_hunyuan.glb",
+      "name": "364_env_364_wall_stone_4x2",
+      "engine": "Hunyuan3D",
+      "sizeBytes": 7294608,
+      "updatedAt": null,
+      "modelUrl": "download/364_env_364_wall_stone_4x2_hunyuan.glb",
+      "fallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/364_env_364_wall_stone_4x2_hunyuan.glb",
+      "downloadUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/download/364_env_364_wall_stone_4x2_hunyuan.glb",
+      "thumbUrl": "input/364_env_364_wall_stone_4x2.png",
+      "thumbFallbackUrl": "https://raw.githubusercontent.com/wb-in/Hy_3d/main/input/364_env_364_wall_stone_4x2.png",
+      "githubUrl": "https://github.com/wb-in/Hy_3d/blob/main/download/364_env_364_wall_stone_4x2_hunyuan.glb"
+    },
+    {
       "id": "365_env_365_door_arched_4x2_hunyuan.glb",
       "filename": "365_env_365_door_arched_4x2_hunyuan.glb",
       "name": "365_env_365_door_arched_4x2",
